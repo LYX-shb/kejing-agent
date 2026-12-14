@@ -1,6 +1,6 @@
 # 模块0配图与阅读指南
 
-状态：健康时序按当前代码校正至模块2要求的`0004_sources`。模块0验证记录保留2026年10月28日的历史结果；`0001_baseline`只是历史起点。健康时序是实现记录；总体业务架构仍为设计稿。容器和CI配置未运行，Git提交待作者身份和远程目标。
+状态：健康时序按当前代码校正至规则版本模块要求的`0005_rules`。模块0验证记录保留2026年10月28日的历史结果；`0001_baseline`只是历史起点。健康时序是实现记录；总体业务架构仍为设计稿。容器和CI配置未运行，Git提交待作者身份和远程目标。
 
 [模块0任务书](../modules/00-foundation.md) · [真实代码导读](../learning/00-foundation.md) · [验证记录](../learning/00-foundation-verification.json)
 
@@ -67,7 +67,7 @@ sequenceDiagram
     Note over health,pg: asyncio超时预算默认2秒，覆盖等待连接、建连与SQL
     health->>pool: await database.probe()
     pool->>pg: 查询alembic_version
-    Note over pool,pg: 当前就绪要求0004_sources
+    Note over pool,pg: 当前就绪要求0005_rules
     Note over pool,pg: 0001_baseline仅为历史起点
     alt 连接成功且版本符合
         pg-->>pool: 版本符合

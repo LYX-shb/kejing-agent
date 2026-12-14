@@ -1,0 +1,188 @@
+{
+  "date": "2026-12-14",
+  "module": "03-rule-versions",
+  "version": "0.3.2",
+  "local_application_tests": {
+    "passed": 61,
+    "log": ".local/rule-versions/application.log"
+  },
+  "real_postgresql_tests": {
+    "passed": 69,
+    "new": 9,
+    "log": ".local/rule-versions/integration.log",
+    "database": "owned disposable academic_agent_test_*"
+  },
+  "migration": {
+    "before": {
+      "users": 2,
+      "auth_sessions": 2,
+      "conversations": 0,
+      "audit_events": 38,
+      "import_jobs": 8,
+      "import_results": 8,
+      "import_receipts": 8,
+      "source_releases": 8,
+      "publication_events": 0,
+      "publication_pointers": 8
+    },
+    "after": {
+      "users": 2,
+      "auth_sessions": 2,
+      "conversations": 0,
+      "audit_events": 38,
+      "import_jobs": 8,
+      "import_results": 8,
+      "import_receipts": 8,
+      "source_releases": 8,
+      "publication_events": 0,
+      "publication_pointers": 8
+    },
+    "revision": "0005_rules",
+    "metadata_check": "passed"
+  },
+  "real_curricula": {
+    "sources": 8,
+    "versions": [
+      {
+        "major": "计算机科学与技术",
+        "source_id": "1ec1fa75-99a5-4e74-b5a9-5fb7c4bcdf08",
+        "version_id": "7466059b-11eb-4038-af9a-56611dc8e16d",
+        "digest": "9e278d6c6fffa4f3e8ceb173c199f95d4f018cf8060e2af00fcfdc705afc45bc",
+        "status": "pending",
+        "courses": 104,
+        "rules": 23
+      },
+      {
+        "major": "数据科学与大数据技术",
+        "source_id": "37b2c2c9-c68c-451b-ace2-a3f65a98ec72",
+        "version_id": "5a3b8813-deed-435f-b6ca-8a89f7737809",
+        "digest": "93a95927f7099ff35b0752cce47523a7cbe1f0e42c7dd3ab0d75aae674e18347",
+        "status": "pending",
+        "courses": 103,
+        "rules": 23
+      },
+      {
+        "major": "软件工程[软件]",
+        "source_id": "72d9f1b9-dbf3-4339-bfd3-e3aed1964ea1",
+        "version_id": "ae35d5b1-60cf-44dc-a9e0-7f46f0185624",
+        "digest": "bdc7c9db0deb21712306e38205f1eb281f3694f242ba8a79e235d3c54f571064",
+        "status": "pending",
+        "courses": 109,
+        "rules": 32
+      },
+      {
+        "major": "信息管理与信息系统",
+        "source_id": "812b6087-b3c1-4aa5-ac24-b65662e1aec7",
+        "version_id": "4f92a2fe-c06b-4f68-9df2-171c88286130",
+        "digest": "04982a86068c479e2f4674f2bbf71ef605ac341dd383d74dca312e08063fb5e9",
+        "status": "pending",
+        "courses": 88,
+        "rules": 20
+      },
+      {
+        "major": "统计学",
+        "source_id": "8f0e3381-cff8-46ce-8b22-1890b6ee9ecf",
+        "version_id": "563ebf8b-2bef-4049-a125-1a09ac48f7f7",
+        "digest": "73a73793629ca2c8d556247b3353c3c9d2f1a2b7b92b30fb1e93e77006501e3a",
+        "status": "pending",
+        "courses": 87,
+        "rules": 22
+      },
+      {
+        "major": "信息与计算科学",
+        "source_id": "97102233-9159-4049-b531-b2a35b7d2b43",
+        "version_id": "de90e660-849f-4809-ad55-7c1ba281a480",
+        "digest": "e0a33e68c914d268f3272c6da5d887dd24a8c9f5f78270f8445d25cc38634db8",
+        "status": "pending",
+        "courses": 97,
+        "rules": 25
+      },
+      {
+        "major": "大数据管理与应用",
+        "source_id": "f1802345-9390-448e-9caf-fdae87b3b32b",
+        "version_id": "5d09521b-e283-457f-898a-39e2878f24cd",
+        "digest": "88cdbdccf13ea074217914844842b8e789226653c7d7d0dab21df67176faca15",
+        "status": "pending",
+        "courses": 86,
+        "rules": 22
+      },
+      {
+        "major": "数学与应用数学",
+        "source_id": "fa192f01-c80b-455f-ae16-6a9f55e8236f",
+        "version_id": "75989d1f-4c6d-4072-871e-2c89d9404a8f",
+        "digest": "7f040cdbde98e946a4a66c9e856bdd8e05fa1f779e94d08f7f77c6c9b26ec94d",
+        "status": "pending",
+        "courses": 94,
+        "rules": 29
+      }
+    ],
+    "rule_active": 0,
+    "source_active": 0,
+    "all_sources_pending": true,
+    "all_rule_versions_pending": true,
+    "temporary_account_disabled": true
+  },
+  "diagram_parse_render_visual": true,
+  "limitations": [
+    "structural approval only",
+    "ready_for_student_progress=false",
+    "RAG/index publication not implemented",
+    "no capacity measurements",
+    "HTTP driven in-process locally"
+  ],
+  "models_called": 0,
+  "runtime_sha256_lf": {
+    "app/config.py": "893ae99380e73a8687a609e604809a427d060e4190cf2b1935346fd13939ef8d",
+    "app/database.py": "6b43d2c89c6a1c697451fe10369a14d8b22d33ecbd71984ebabe30b0bc071900",
+    "app/health.py": "4c01e3452e6ba4399a1606cde7e400977e2f6dfd5d05d98eab22b43174096b17",
+    "app/main.py": "03b35ff03a3cf63f9017f238e04a929e2d43cec68ceef3fa1ec6e87c86597c7a",
+    "app/observability.py": "f425c5c190beaf17c77e80c480b70728609806cc0d6ac9f147a59ee96397381f",
+    "app/__init__.py": "a0be67c6b12f7e63f443c53de5a79d99c5cf48780f7c624a9d79e72866de8ca6",
+    "app/__main__.py": "d1ae377d82b150294ea7ed5d3153df3becb5d3b10c65b8a1d6b4828479f1a734",
+    "app/modules/__init__.py": "4e3a6d3854f5828955f52a1584e35b1028725752047aa839b63398ffb1f9c3ff",
+    "app/modules/conversations/models.py": "80c038953fa77492e9e99d849da69d58d203f87bdec23de4cbc668fbd5b13b15",
+    "app/modules/conversations/repository.py": "5e6de7589c9a2094cd9e16331aada3f3d9ee6b22312b0b67965ef5d1bdd41580",
+    "app/modules/conversations/router.py": "534602465a2ff3a3189902e251f6b6cd787a3a078743bd699ff4ff019c77e6aa",
+    "app/modules/conversations/schemas.py": "2d606265537eaf0847d6879b2701965332a528cc4291b264fc1c2ba874104b1a",
+    "app/modules/conversations/service.py": "4c53c01fe2593ea518ff14d766b0d38be31094592d6164726d99856cfe9d5806",
+    "app/modules/conversations/__init__.py": "35a095bb6fef7aaa882ce041df625fae8f4e10201b81ba15a88630459c07f6b6",
+    "app/modules/identity/dependencies.py": "fe5b8929ffea625f21b242b65d6ba73b0ad77fe0170b3ded969e2043f42932e0",
+    "app/modules/identity/models.py": "3de20e1c3a562b0394ea1c1c06e6c2092044f23ea0d643dbcf4bb85d4bf0bf06",
+    "app/modules/identity/provision.py": "28709f7c62f597a385713aba73bbf2e12a01a5e44bdebeb0d88107cb410f060d",
+    "app/modules/identity/repository.py": "a0338cf208168812baf1e32acc9ff874c7eb4f9428954d97c491ffed857ee861",
+    "app/modules/identity/router.py": "3a383c24697d28bd10f16eba3b3bb110f2040b94bf61e5875cda0a08fb82a5cd",
+    "app/modules/identity/schemas.py": "1d2b340a32b3df3360cc5c99f32df58740aba6f73a3ac82511ecb51328e3f05e",
+    "app/modules/identity/security.py": "fbb1827baf3ebeebe71910a6562b12a6910747d2fc0a6e78c4a7bad2b7ab1137",
+    "app/modules/identity/service.py": "f29533e3a9e35b9281e4eddf6bf83a39807137f8deaae97f95a82e457ce38685",
+    "app/modules/identity/__init__.py": "01bf0b238dab43cf1a8e8844562d73f7c721bd5ee7cf389c27913156297fc833",
+    "app/modules/imports/models.py": "9a26d9b7821b1f82ccc0baca6a0fa8af7b5bc1674905b52a80299de2062b9429",
+    "app/modules/imports/parser.py": "f6ed9a1addd691894b2b6f9f6313a087747238c82348d9fca70c5b86618960c9",
+    "app/modules/imports/plan_pdf.py": "1e9559a2c21b7cdf0fcd063870f96d1bcb6ebae1252cfd3663b18ae0329e8999",
+    "app/modules/imports/router.py": "0433f052635c2b880bcce4f39980f209a3cad4c5518f61735de109c5104ccd07",
+    "app/modules/imports/schemas.py": "d47fac325ace3f9cdaaadb3de492a2adc4c0709502e51d825510da20b93bc444",
+    "app/modules/imports/service.py": "d70f9e27a1d6b318e7abfcc3de5de407eaf4fa8d42cb9397753bfbc698c554ea",
+    "app/modules/imports/storage.py": "c906362f57fcbe98831c5aad55ccb1eaeb38bab9acbd56a97ba40b23fa8092a5",
+    "app/modules/imports/worker.py": "ab3233968e812b794ee700e10fa289b284581382152bb8519500cf3a1833fe9d",
+    "app/modules/imports/__init__.py": "24cdac6c05e94a2c429d52b3b07c66f886badbcfd51fffd257db4a41a2d47843",
+    "app/modules/publications/models.py": "4167e310dcc8deb3852b5adc7e429939d8a2f54adab7f02f438a220dce0edb5f",
+    "app/modules/publications/plan_review.py": "13edbaf0791675cf81f3a426388e59f1b236012b6d03791f21ac35933c3b10ff",
+    "app/modules/publications/router.py": "de717adc722416b1c46ce29e80582ed874a1006f1e859c4d7ebbf68d723c370b",
+    "app/modules/publications/rules.py": "cb5b55ccb62d1518f34b230611e66bc20abc64eead684fb611038e0219534b8e",
+    "app/modules/publications/rule_models.py": "2eacc9ff55a465310ad23039f891df52fd469b11be38e07fef14c7b6ae5f64cf",
+    "app/modules/publications/rule_router.py": "e92cf54d28017f3207bbd071e325f14dd8fd496c2e623de0dd842d6b7a0b4cfd",
+    "app/modules/publications/rule_schemas.py": "c1d76208e5a97caa1deb9edacecbe5d9803fcaf38e94368d869b36ea5f589217",
+    "app/modules/publications/rule_service.py": "4f6f21c779d55a250b2a9b9f7a3203c10a4bc2694de2a7b2accf3924a6dc9f5a",
+    "app/modules/publications/schemas.py": "74b43a71f98507f540da4aeea414aada827e6fba9e03d95a8dc22d7b1c3ad13f",
+    "app/modules/publications/service.py": "11e5daac800be4f7df27dbe3b847c3cbb41ef191523edf8562beabd42b1d74b4",
+    "app/modules/publications/__init__.py": "234ee4ad4e195d4858557ed6456876fc81ab2ac6a28bb48f543d23c82d0152f4",
+    "migrations/env.py": "737d9786c205a947e7494e90d03f46e6217e63a88e8dbc5204d2b2bbd84f4c49",
+    "migrations/versions/0001_baseline.py": "d12a54263f9feee03f5490190bb334c6628c2ea99dbd93c7ce9b69f8af1553e7",
+    "migrations/versions/0002_identity.py": "9b3d48a833556fe20dfa5bb5e95c6e3ea572f4316b8a05dcbcf737d5601f7f10",
+    "migrations/versions/0003_imports_document_import.py": "8d446dadb7adc4dc3abf5b133c4172cc5ef1231e3c37da787a86c1bfeb19523f",
+    "migrations/versions/0004_sources_source_publication.py": "1bfca7900d3d625b0dc4bf386d35aa74b6c4d1f3f069f33a5e6a98e9c39a6672",
+    "migrations/versions/0005_rules_rule_versions.py": "42ca449334b61ed0d077d43200a494b5ab69988a6863778f64a81895b6601003",
+    "tests/integration/test_publications.py": "1f204126455df3602e45e73f86eab45d28eb6ed4defb04c8014f179d6affdee7",
+    "pyproject.toml": "2d84fe41ec8efe4297c45a3e134a79fa45a626de208ff83c0c6774997b9ef5f3",
+    "uv.lock": "cbdd6459a5075a0af6070332ad150950a23fc4a92cefadfbe057861b444ca570"
+  }
+}

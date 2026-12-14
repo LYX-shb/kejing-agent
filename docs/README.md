@@ -7,7 +7,8 @@
 | 我想找什么 | 打开哪里 |
 | --- | --- |
 | 真实培养方案放在哪里、怎样核对课程表 | [归档位置与验证](learning/03-plan-review.md)、[PDF 版式](../app/modules/imports/plan_pdf.py)、[课程核对](../app/modules/publications/plan_review.py)、[回归](../tests/api/test_plan_review.py) |
-| 本轮课程规则草稿与待确认项 | [任务](modules/03-plan-rules.md)、[导读](learning/03-plan-rules.md)、[证据](learning/03-plan-rules-verification.json)、[规则代码](../app/modules/publications/rules.py) |
+| 当前规则版本保存与启用 | [任务](modules/03-rule-versions.md)、[导读与操作](learning/03-rule-versions.md)、[证据](learning/03-rule-versions-verification.json)、[服务代码](../app/modules/publications/rule_service.py) |
+| 课程规则草稿与待确认项 | [任务](modules/03-plan-rules.md)、[导读](learning/03-plan-rules.md)、[证据](learning/03-plan-rules-verification.json)、[规则代码](../app/modules/publications/rules.py) |
 | 当前架构与原文版本管理 | [架构](design/system-design.md)、[任务书](modules/03-source-publication.md)、[操作](guides/source-publication.md)、[导读](learning/03-source-publication.md)、[证据](learning/03-source-publication-verification.json)、[图](diagrams/module-03-guide.md) |
 | 模块2资料导入、使用与证据 | [任务书](modules/02-document-import.md)、[操作说明](guides/document-import.md)、[交付导读](learning/02-document-import.md)、[验证记录](learning/02-document-import-verification.json)、[流程/状态/ER图](diagrams/module-02-guide.md) |
 | 模块1任务、代码导读、审查与验证 | [模块任务书](modules/01-identity-and-access.md)、[代码导读](learning/01-identity-and-access.md)、[审查与验证](learning/01-identity-and-access-review.md)、[时序与ER图](diagrams/module-01-guide.md) |

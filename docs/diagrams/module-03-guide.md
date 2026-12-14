@@ -129,3 +129,74 @@ flowchart TD
     class A,B,C,D,E,F,G,H,J,K,L work
     class I,X stop
 ```
+
+## 规则版本与启用
+
+2026 年 12 月 14 日实现记录，已渲染检查。规则结构审批仍保留局限，个人核验尚不可用。
+
+![规则版本实现](module-03-rule-versions-flow.png)
+
+[SVG](module-03-rule-versions-flow.svg) · [源码](module-03-rule-versions-flow.mmd)
+
+```mermaid
+flowchart TD
+    A["管理员选定原文版本"] --> B["构建规则，保存内容与摘要"]
+    B --> C{"同原文与修订已存在？"}
+    C -->|相同| D["复用原规则版本"]
+    C -->|内容不同，需新修订| X["拒绝操作，保留原状态"]
+    C -->|首次| E["待审核快照，内容不可编辑"]
+    E --> F{"原文已批准、无阻断问题且确认范围？"}
+    F -->|不满足| X
+    F -->|拒绝| G["记录拒绝，保留原有效版本"]
+    F -->|批准| H["结构规则已批准，局限仍保留"]
+    H --> I{"范围与预期序号匹配？"}
+    I -->|否| X
+    I -->|是| J["同事务切换指针、记录事件和审计"]
+    J -->|失败| X
+    J -->|成功| K["按固定规则ID读取来源与内容"]
+    K --> L["回退只选本范围曾生效版本"]
+    L --> I
+    classDef action fill:#e8f1ff,stroke:#245da8,color:#112b49
+    classDef failure fill:#fff0ed,stroke:#b95040,color:#582019
+    class A,B,C,D,E,F,H,I,J,K,L action
+    class G,X failure
+```
+
+![规则版本实现](module-03-rule-versions-data.png)
+
+[SVG](module-03-rule-versions-data.svg) · [源码](module-03-rule-versions-data.mmd)
+
+```mermaid
+erDiagram
+    SOURCE_RELEASES ||--o{ RULE_VERSIONS : source
+    USERS ||--o{ RULE_VERSIONS : creates_reviews
+    RULE_VERSIONS |o--o{ RULE_POINTERS : active
+    RULE_VERSIONS ||--o{ RULE_EVENTS : target
+    RULE_VERSIONS |o--o{ RULE_EVENTS : previous
+    USERS ||--o{ RULE_EVENTS : operates
+    RULE_VERSIONS {
+        uuid id PK
+        uuid source_release_id FK "与生成修订联合唯一"
+        string rules_revision
+        string scope_key
+        jsonb payload "固定规则内容与局限"
+        string content_sha256
+        string review_status
+        string review_note
+        uuid reviewed_by FK
+    }
+    RULE_POINTERS {
+        string scope_key PK
+        uuid rule_version_id FK
+        int generation
+    }
+    RULE_EVENTS {
+        uuid id PK
+        string scope_key "与generation联合唯一"
+        int generation
+        uuid rule_version_id FK
+        uuid previous_rule_version_id FK
+        string action
+        string reason
+    }
+```

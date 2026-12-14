@@ -6,7 +6,7 @@ from sqlalchemy.orm import DeclarativeBase
 
 from app.config import Settings
 
-EXPECTED_SCHEMA_REVISION = "0004_sources"
+EXPECTED_SCHEMA_REVISION = "0005_rules"
 
 
 class Base(DeclarativeBase):

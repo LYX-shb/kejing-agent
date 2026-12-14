@@ -7,6 +7,7 @@ from app.modules.conversations import models as conversation_models  # noqa: F40
 from app.modules.identity import models as identity_models  # noqa: F401
 from app.modules.imports import models as import_models  # noqa: F401
 from app.modules.publications import models as publication_models  # noqa: F401
+from app.modules.publications import rule_models  # noqa: F401
 
 config = context.config
 target_metadata = Base.metadata

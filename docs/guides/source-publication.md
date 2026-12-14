@@ -35,3 +35,5 @@
 当前批次已到位。管理员可在批准前查看[按版本生成的课程核对表](../learning/03-plan-review.md)。
 
 管理员可通过 GET /api/admin/source-releases/{release_id}/plan-rules 查看固定版本的规则草稿，包含分层要求、课程身份、原文定位和待确认事项。详见[本轮导读](../learning/03-plan-rules.md)。该请求不触发审批或发布。
+
+规则快照的独立保存、审核、启用及回退使用 /api/admin/rule-versions，见[当前操作与范围](../learning/03-rule-versions.md)。原文 approved 不代表结构规则或个人核验已通过。

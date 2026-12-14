@@ -1,0 +1,32 @@
+erDiagram
+    SOURCE_RELEASES ||--o{ RULE_VERSIONS : source
+    USERS ||--o{ RULE_VERSIONS : creates_reviews
+    RULE_VERSIONS |o--o{ RULE_POINTERS : active
+    RULE_VERSIONS ||--o{ RULE_EVENTS : target
+    RULE_VERSIONS |o--o{ RULE_EVENTS : previous
+    USERS ||--o{ RULE_EVENTS : operates
+    RULE_VERSIONS {
+        uuid id PK
+        uuid source_release_id FK "与生成修订联合唯一"
+        string rules_revision
+        string scope_key
+        jsonb payload "固定规则内容与局限"
+        string content_sha256
+        string review_status
+        string review_note
+        uuid reviewed_by FK
+    }
+    RULE_POINTERS {
+        string scope_key PK
+        uuid rule_version_id FK
+        int generation
+    }
+    RULE_EVENTS {
+        uuid id PK
+        string scope_key "与generation联合唯一"
+        int generation
+        uuid rule_version_id FK
+        uuid previous_rule_version_id FK
+        string action
+        string reason
+    }

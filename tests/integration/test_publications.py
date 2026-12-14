@@ -20,6 +20,7 @@ from app.modules.identity.security import hash_password, token_digest
 from app.modules.imports.models import ImportJob, ImportResult
 from app.modules.publications import service
 from app.modules.publications.models import PublicationEvent, PublicationPointer, SourceRelease
+from app.modules.publications.rule_models import RuleEvent, RulePointer, RuleVersion
 
 pytestmark = pytest.mark.integration
 BASE = "/api/admin/source-releases"
@@ -142,6 +143,13 @@ def publications(database_url, migrated_database, tmp_path, publication_password
             )
             session.execute(
                 delete(PublicationEvent).where(PublicationEvent.scope_key.in_(scope_keys))
+            )
+            rule_ids = select(RuleVersion.id).where(RuleVersion.source_release_id.in_(release_ids))
+            session.execute(delete(RuleEvent).where(RuleEvent.rule_version_id.in_(rule_ids)))
+            session.execute(delete(RulePointer).where(RulePointer.scope_key.in_(scope_keys)))
+            session.execute(delete(AuditEvent).where(AuditEvent.resource_id.in_(rule_ids)))
+            session.execute(
+                delete(RuleVersion).where(RuleVersion.source_release_id.in_(release_ids))
             )
             session.execute(
                 delete(PublicationPointer).where(PublicationPointer.scope_key.in_(scope_keys))
@@ -521,3 +529,347 @@ def test_plan_rules_endpoint_pins_scope_manifest_and_rejects_tampering(publicati
     with Session(p["engine"]) as session, session.begin():
         session.get(SourceRelease, UUID(release["id"])).manifest_sha256 = "0" * 64
     assert p["client"].get(url, headers=auth(p)).status_code == 409
+
+
+RULE_BASE = "/api/admin/rule-versions"
+RULE_APPROVAL = {
+    "decision": "approved",
+    "structure_confirmed": True,
+    "limitations_acknowledged": True,
+    "note": "合成测试确认结构并保留未知条件",
+}
+
+
+def make_rule_source(p, *, version="synthetic-v1", major="合成专业", approved=True):
+    from app.modules.imports.parser import PDF_REVISION
+
+    job_id = p["seed"](version=version, major=major)
+    header = "课程号\t课程名称\t学分\t建议修读学年\t学期\t考试方式\t课程性质\t课程类别"
+    lines = [f"2024{major}执行计划", "计划学制\t4 年\t最低毕业学分\t3\t授予学位"]
+    for i, (group, category, nature) in enumerate(
+        [
+            ("通识教育", "通识必修", "必修"),
+            ("专业教育", "专业核心", "必修"),
+            ("实践教育", "实验教学", "实践"),
+        ],
+        1,
+    ):
+        lines.extend(
+            [
+                f"{i}.\t{group} 1 学分",
+                f"(1)\t{category} 1 学分",
+                header,
+                f"{i:06}\t合成同名课程\t1\t2024-2025\t1\t\t{nature}\t{category}",
+            ]
+        )
+    source = "\n".join(lines)
+    with Session(p["engine"]) as session, session.begin():
+        result = session.get(ImportResult, UUID(job_id))
+        result.parser_revision = PDF_REVISION
+        result.units = [{"locator": "page:1/part:1", "text": source}]
+        result.character_count = len(source)
+    response = p["client"].post(BASE, headers=auth(p), json={"import_job_id": job_id})
+    assert response.status_code == 201, response.text
+    release = response.json()
+    p["keys"].append(release["scope_key"])
+    if approved:
+        approve(p, release)
+    return release
+
+
+def build_rule_version(p, source):
+    response = p["client"].post(
+        RULE_BASE, headers=auth(p), json={"source_release_id": source["id"]}
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def approve_rule(p, row):
+    response = p["client"].post(
+        RULE_BASE + "/" + row["id"] + "/review", headers=auth(p), json=RULE_APPROVAL
+    )
+    assert response.status_code == 200, response.text
+
+
+def rule_switch(p, row, generation, *, action="activate", scope=None):
+    return p["client"].post(
+        RULE_BASE + "/scopes/" + (scope or row["scope_key"]) + "/" + action,
+        headers=auth(p),
+        json={
+            "rule_version_id": row["id"],
+            "expected_generation": generation,
+            "reason": "合成测试切换已确认结构规则",
+        },
+    )
+
+
+def rule_current(p, row):
+    return p["client"].get(RULE_BASE + "/scopes/" + row["scope_key"], headers=auth(p)).json()
+
+
+def test_rule_version_routes_require_admin(publications):
+    p = publications
+    unknown, key = str(uuid4()), "a" * 64
+    for method, suffix in [
+        ("post", ""),
+        ("get", "/" + unknown),
+        ("get", "/" + unknown + "/content"),
+        ("post", "/" + unknown + "/review"),
+        ("get", "/scopes/" + key),
+        ("get", "/scopes/" + key + "/versions"),
+        ("post", "/scopes/" + key + "/activate"),
+        ("post", "/scopes/" + key + "/rollback"),
+    ]:
+        call = getattr(p["client"], method)
+        assert call(RULE_BASE + suffix).status_code == 401
+        assert call(RULE_BASE + suffix, headers=auth(p, "member")).status_code == 403
+
+
+def test_concurrent_rule_build_converges_and_logs_one_audit(publications):
+    p = publications
+    source = make_rule_source(p)
+    barrier = Barrier(3)
+
+    def send():
+        barrier.wait(timeout=5)
+        return build_rule_version(p, source)
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        rows = list(pool.map(lambda _: send(), range(3)))
+    assert len({r["id"] for r in rows}) == 1
+    row = rows[0]
+    assert row["approval_scope"] == "structural_rules"
+    assert row["ready_for_student_progress"] is False
+    assert rule_current(p, row)["rule_version_id"] is None
+    with Session(p["engine"]) as session:
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(AuditEvent)
+                .where(
+                    AuditEvent.resource_id == UUID(row["id"]), AuditEvent.action == "rules.build"
+                )
+            )
+            == 1
+        )
+
+
+def test_rule_approval_requires_source_approval_acknowledgment_and_finality(publications):
+    p = publications
+    source = make_rule_source(p, approved=False)
+    row = build_rule_version(p, source)
+    url = RULE_BASE + "/" + row["id"] + "/review"
+    assert p["client"].post(url, headers=auth(p), json=RULE_APPROVAL).status_code == 409
+    assert rule_switch(p, row, 0).status_code == 409
+    approve(p, source)
+    for update in [
+        {"structure_confirmed": False},
+        {"limitations_acknowledged": False},
+        {"structure_confirmed": "true"},
+        {"note": " "},
+    ]:
+        assert (
+            p["client"].post(url, headers=auth(p), json={**RULE_APPROVAL, **update}).status_code
+            == 422
+        )
+    approve_rule(p, row)
+    assert p["client"].post(url, headers=auth(p), json=RULE_APPROVAL).status_code == 409
+    content = p["client"].get(RULE_BASE + "/" + row["id"] + "/content", headers=auth(p)).json()
+    assert content["version"]["review_status"] == "approved"
+    assert content["content"]["course_rules_verified"] is False
+    assert content["content"]["pending"]
+
+
+def test_rejected_rule_version_cannot_activate_or_be_reapproved(publications):
+    p = publications
+    row = build_rule_version(p, make_rule_source(p))
+    url = RULE_BASE + "/" + row["id"] + "/review"
+    assert (
+        p["client"]
+        .post(url, headers=auth(p), json={"decision": "rejected", "note": "合成结构规则暂不可用"})
+        .status_code
+        == 200
+    )
+    assert rule_switch(p, row, 0).status_code == 409
+    assert p["client"].post(url, headers=auth(p), json=RULE_APPROVAL).status_code == 409
+
+
+def test_rule_revision_conflict_and_old_snapshot_read_independent_of_generator(
+    publications, monkeypatch
+):
+    from app.modules.publications import rule_service
+
+    p = publications
+    source = make_rule_source(p)
+    first = build_rule_version(p, source)
+    url = RULE_BASE + "/" + first["id"] + "/content"
+    pinned = p["client"].get(url, headers=auth(p)).json()
+    original = rule_service.build_rules
+
+    def changed(*args):
+        result = original(*args)
+        result.pending.append("合成生成器变化，必须更改修订号")
+        return result
+
+    monkeypatch.setattr(rule_service, "build_rules", changed)
+    assert (
+        p["client"]
+        .post(RULE_BASE, headers=auth(p), json={"source_release_id": source["id"]})
+        .status_code
+        == 409
+    )
+    assert p["client"].get(url, headers=auth(p)).json() == pinned
+
+    def revised(*args):
+        result = changed(*args)
+        result.rules_revision = "synthetic-v2"
+        result.blocking_issues.append("合成阻断问题")
+        return result
+
+    monkeypatch.setattr(rule_service, "build_rules", revised)
+    second = build_rule_version(p, source)
+    assert second["id"] != first["id"]
+    assert (
+        p["client"]
+        .post(RULE_BASE + "/" + second["id"] + "/review", headers=auth(p), json=RULE_APPROVAL)
+        .status_code
+        == 409
+    )
+    assert p["client"].get(url, headers=auth(p)).json() == pinned
+    listing = (
+        p["client"]
+        .get(RULE_BASE + "/scopes/" + first["scope_key"] + "/versions?limit=1", headers=auth(p))
+        .json()
+    )
+    assert listing[0]["id"] == second["id"]
+
+
+def test_rule_activate_concurrent_conflict_and_rollback_keep_history(publications):
+    p = publications
+    a = build_rule_version(p, make_rule_source(p))
+    b = build_rule_version(p, make_rule_source(p, version="synthetic-v2"))
+    for row in (a, b):
+        approve_rule(p, row)
+    barrier = Barrier(2)
+
+    def send(row):
+        barrier.wait(timeout=5)
+        return rule_switch(p, row, 0)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(send, [a, b]))
+    assert sorted(r.status_code for r in results) == [200, 409]
+    winner = next(r.json()["rule_version_id"] for r in results if r.status_code == 200)
+    old = a if a["id"] == winner else b
+    new = b if old == a else a
+    assert rule_switch(p, new, 1, action="rollback").status_code == 409
+    assert rule_switch(p, new, 1).status_code == 200
+    assert rule_switch(p, old, 2, action="rollback").status_code == 200
+    assert rule_current(p, old)["rule_version_id"] == old["id"]
+    assert rule_current(p, old)["generation"] == 3
+    with Session(p["engine"]) as session:
+        history = list(
+            session.scalars(
+                select(RuleEvent)
+                .where(RuleEvent.scope_key == old["scope_key"])
+                .order_by(RuleEvent.generation)
+            )
+        )
+        assert [e.action for e in history] == ["activate", "activate", "rollback"]
+        assert history[-1].previous_rule_version_id == UUID(new["id"])
+
+
+def test_rule_cross_scope_tampered_content_and_pagination_boundaries(publications):
+    p = publications
+    first = build_rule_version(p, make_rule_source(p))
+    other = build_rule_version(p, make_rule_source(p, major="另一个合成专业"))
+    approve_rule(p, other)
+    assert rule_switch(p, other, 0, scope=first["scope_key"]).status_code == 409
+    assert rule_switch(p, other, "0").status_code == 422
+    list_url = RULE_BASE + "/scopes/" + first["scope_key"] + "/versions"
+    assert p["client"].get(list_url + "?limit=51", headers=auth(p)).status_code == 422
+    assert p["client"].get(list_url + "?offset=-1", headers=auth(p)).status_code == 422
+    assert p["client"].get(list_url + "?offset=1", headers=auth(p)).json() == []
+    assert p["client"].get(RULE_BASE + "/" + str(uuid4()), headers=auth(p)).status_code == 404
+    with Session(p["engine"]) as session, session.begin():
+        row = session.get(RuleVersion, UUID(other["id"]))
+        row.payload = {**row.payload, "pending": []}
+    assert (
+        p["client"].get(RULE_BASE + "/" + other["id"] + "/content", headers=auth(p)).status_code
+        == 409
+    )
+    assert rule_switch(p, other, 0).status_code == 409
+    assert rule_current(p, other)["rule_version_id"] is None
+
+
+def test_rule_audit_failure_rolls_back_build_review_and_activation(publications, monkeypatch):
+    from app.modules.publications import rule_service
+
+    p = publications
+    source = make_rule_source(p)
+
+    def fail(session, **kwargs):
+        session.add(AuditEvent(action=None, outcome="success", request_id="injected-rule-test"))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(rule_service, "record_audit", fail)
+        assert (
+            p["client"]
+            .post(RULE_BASE, headers=auth(p), json={"source_release_id": source["id"]})
+            .status_code
+            == 500
+        )
+    with Session(p["engine"]) as session:
+        assert (
+            session.scalar(
+                select(RuleVersion.id).where(RuleVersion.source_release_id == UUID(source["id"]))
+            )
+            is None
+        )
+        assert session.get(RulePointer, source["scope_key"]) is None
+    row = build_rule_version(p, source)
+    review_url = RULE_BASE + "/" + row["id"] + "/review"
+    with monkeypatch.context() as patch:
+        patch.setattr(rule_service, "record_audit", fail)
+        assert p["client"].post(review_url, headers=auth(p), json=RULE_APPROVAL).status_code == 500
+    assert (
+        p["client"].get(RULE_BASE + "/" + row["id"], headers=auth(p)).json()["review_status"]
+        == "pending"
+    )
+    approve_rule(p, row)
+    assert rule_switch(p, row, 0).status_code == 200
+    later = build_rule_version(p, make_rule_source(p, version="synthetic-v2"))
+    approve_rule(p, later)
+    with monkeypatch.context() as patch:
+        patch.setattr(rule_service, "record_audit", fail)
+        assert rule_switch(p, later, 1).status_code == 500
+    assert rule_current(p, row)["rule_version_id"] == row["id"]
+    assert rule_current(p, row)["generation"] == 1
+    with Session(p["engine"]) as session:
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(RuleEvent)
+                .where(RuleEvent.scope_key == row["scope_key"])
+            )
+            == 1
+        )
+    assert rule_switch(p, later, 1).status_code == 200
+
+
+def test_rule_pointer_preserves_its_source_when_raw_source_pointer_changes(publications):
+    p = publications
+    first_source = make_rule_source(p)
+    row = build_rule_version(p, first_source)
+    approve_rule(p, row)
+    assert rule_switch(p, row, 0).status_code == 200
+    url = RULE_BASE + "/" + row["id"] + "/content"
+    pinned = p["client"].get(url, headers=auth(p)).json()
+    assert switch(p, first_source, 0).status_code == 200
+    later_source = make_rule_source(p, version="synthetic-v2")
+    assert switch(p, later_source, 1).status_code == 200
+    assert rule_current(p, row)["rule_version_id"] == row["id"]
+    assert p["client"].get(url, headers=auth(p)).json() == pinned
+    assert pinned["version"]["source_release_id"] == first_source["id"]
+    assert current(p, later_source)["release_id"] == later_source["id"]

@@ -1,6 +1,6 @@
 # 本地开发环境
 
-截至2026年12月14日，模块3第一部分原文审核发布与回退已完成本地验证，模块0/1/2回归通过；主开发库为`0004_sources`。见[当前交付](../learning/03-source-publication.md)。正式资料质量、课程规则、容器与远程CI未验收。
+截至 2026 年 12 月 14 日，主开发库为 0005_rules，应用版本 0.3.2。规则快照、审核与启用完成本地验证，见[当前交付](../learning/03-rule-versions.md)。既有 GitHub 检查已验证 Linux 测试和 Docker 构建，容器业务运行、完整规则及公网部署仍待验证。
 
 ## 当前配置
 
@@ -50,7 +50,7 @@ python -m app.modules.identity.provision <username> --role member
 python -m app.modules.identity.provision <username> --role admin
 ```
 
-省略`--role`时默认为`member`；创建管理员必须明确写`--role admin`。命令会要求输入并确认12至128字符的密码，只打印账号ID、用户名和角色。先确认开发数据库已启动并迁移到当前head（`0004_sources`）。
+省略`--role`时默认为`member`；创建管理员必须明确写`--role admin`。命令会要求输入并确认12至128字符的密码，只打印账号ID、用户名和角色。先确认开发数据库已启动并迁移到当前head（`0005_rules`）。
 
 `setup`首次可能需要下载Python依赖及约364MiB的PostgreSQL归档，运行所需文件约134MiB。重复执行会复用本地环境、数据和凭据，不重建已有集群，不覆盖已有`.env`。已经自行创建`.env`时，其数据库配置必须与实际开发库一致。
 
@@ -77,7 +77,7 @@ Windows使用`python -m app`或`dev.ps1 run`启动，入口明确选择Selector�
 
 响应均含`X-Request-ID`和`Cache-Control: no-store`。就绪检查查询数据库迁移版本，版本不符或未迁移返回`schema_not_ready`。数据库连接或SQL错误返回`database_unavailable`；超时返回`database_timeout`。它们是503。未预期程序缺陷返回500。
 
-`python -m alembic upgrade head`显式执行迁移，不在API启动时自动改表。`0001_baseline`无业务表；`0002_identity`建立账号、登录凭证、对话与审计四表；`0003_imports`增加导入任务、幂等提交记录、原文结果三表，`0004_sources`增加原文快照、当前版本指针及发布事件三表，当前就绪要求0004。只在专用测试库验证降级，勿对有业务数据的库随意降级。
+`python -m alembic upgrade head`显式执行迁移，不在API启动时自动改表。`0001_baseline`无业务表；`0002_identity`建立账号、登录凭证、对话与审计四表；`0003_imports`增加导入任务、幂等提交记录、原文结果三表，`0004_sources`增加原文快照、当前版本指针及发布事件三表，0005_rules 增加规则快照、规则指针及切换事件，当前就绪要求 0005_rules。只在专用测试库验证降级，勿对有业务数据的库随意降级。
 
 资料接口及限制见[导入操作](document-import.md)。`IMPORT_STORAGE_DIR`默认为项目`.local/imports`；API与Worker必须共享同一持久目录，私有原文件不进入Git或公开静态目录。
 

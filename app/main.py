@@ -16,6 +16,7 @@ from app.modules.identity.router import router as identity_router
 from app.modules.identity.security import LoginAttemptMiddleware, hash_password
 from app.modules.imports.router import router as imports_router
 from app.modules.publications.router import router as publications_router
+from app.modules.publications.rule_router import router as rule_versions_router
 from app.observability import RequestContextMiddleware, configure_logging, error_response, logger
 
 
@@ -41,7 +42,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="课径 Kejing Agent API",
-        version="0.3.1",
+        version="0.3.2",
         lifespan=lifespan,
         debug=False,
         docs_url="/docs" if settings.app_env != "production" else None,
@@ -56,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(conversations_router)
     app.include_router(imports_router)
     app.include_router(publications_router)
+    app.include_router(rule_versions_router)
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
