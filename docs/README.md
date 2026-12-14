@@ -1,11 +1,14 @@
 # 课径项目导航：要找什么，从这里进
 
-更新日期：2026年12月14日。模块 3 已进入真实执行计划核对，8 个版本待审，完整毕业规则仍待验证。这里是目录与规范的统一入口；根目录README介绍项目与启动方法，各专题内容只在对应文档中维护。
+更新日期：2026年12月14日。0.4.0 无密钥部分已交付，统一界面、业务工具、受限编排与部署文件可查；真实 8 个版本仍待审，模型效果与完整毕业规则待验证。这里是目录与规范的统一入口；根目录README介绍项目与启动方法，各专题内容只在对应文档中维护。
 
 ## 常用位置
 
 | 我想找什么 | 打开哪里 |
 | --- | --- |
+| 直接打开界面、演示与部署 | [运行步骤](guides/running-kejing.md)、[部署恢复](guides/deployment.md)、[交付报告](learning/07-delivery.md)、[证据](learning/07-delivery-verification.json) |
+| 查询、比较、个人核验与 Agent 核心代码 | [模块4](learning/04-evidence-query.md)、[模块5](learning/05-business-tools.md)、[模块6](learning/06-controlled-agent.md)、[本轮图](diagrams/module-04-07-guide.md) |
+| 真实模型后续怎样验收、简历怎样写 | [验收题](evaluation/model-acceptance.json)、[展示边界](guides/resume-evidence.md) |
 | 真实培养方案放在哪里、怎样核对课程表 | [归档位置与验证](learning/03-plan-review.md)、[PDF 版式](../app/modules/imports/plan_pdf.py)、[课程核对](../app/modules/publications/plan_review.py)、[回归](../tests/api/test_plan_review.py) |
 | 当前规则版本保存与启用 | [任务](modules/03-rule-versions.md)、[导读与操作](learning/03-rule-versions.md)、[证据](learning/03-rule-versions-verification.json)、[服务代码](../app/modules/publications/rule_service.py) |
 | 课程规则草稿与待确认项 | [任务](modules/03-plan-rules.md)、[导读](learning/03-plan-rules.md)、[证据](learning/03-plan-rules-verification.json)、[规则代码](../app/modules/publications/rules.py) |
@@ -35,8 +38,8 @@
 │  ├─ database.py             数据库引擎、连接池、版本探测
 │  ├─ health.py               存活与就绪接口
 │  ├─ observability.py        请求ID、中间件、日志与安全错误响应
-│  └─ modules/               identity身份、conversations对话、imports资料导入、publications原文版本管理
-├─ tests/                     自动化测试
+│  └─ modules/               identity身份、conversations对话、imports资料导入、publications原文规则版本、catalog查询比较、studies个人核验、assistant编排执行
+├─ frontend/                  React界面、样式、锁定依赖与Playwright流程\n├─ tests/                     自动化测试
 │  ├─ conftest.py             两类测试共享的fixture
 │  ├─ api/                    无需真实数据库的HTTP应用测试
 │  └─ integration/            使用真实PostgreSQL的集成测试

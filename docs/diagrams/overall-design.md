@@ -1,6 +1,6 @@
 # 总体设计配图
 
-2026年12月14日架构更新：总体架构区分已实现模块与后续规划，实线为当前运行边界，虚线为尚未实现的界面、工具与模型。统一任务流和完整知识发布图仍为目标设计；原文发布实现另见[模块3第一部分](module-03-guide.md)。
+2026-12-14 更新：界面、独立业务、LangGraph 编排代码、私有快照与对话已实现。模型路径只经替身验证，真实模型及语义向量仍待验收。实线为已实现连接，虚线明确后续验证或能力。下面两张统一任务流及完整索引发布仍为目标设计；本轮实际链路见[模块4～7](module-04-07-guide.md)。
 
 [总体设计与实施计划](../design/system-design.md)
 
@@ -14,40 +14,36 @@ Mermaid代码块与同名.mmd源码保持一致；修改源码后须重新渲染
 
 ```mermaid
 flowchart TB
-    ui["统一界面与对话入口（待实现）"] -.-> api["FastAPI：身份、参数、请求ID"]
-    subgraph online["API进程：模块化单体（已实现）"]
-        identity["identity：登录、权限"]
-        conversation["conversations：个人对话归属"]
-        imports["imports：提交、去重、任务状态"]
-        releases["publications：原文快照、审核、发布回退"]
+    ui["React / TypeScript<br/>统一对话、比较、修读与管理"] --> api["FastAPI<br/>身份、参数、归属、请求ID"]
+    subgraph online["模块化单体 API（已实现）"]
+        identity["身份与个人对话"]
+        catalog["固定版本查询与完整课程比较"]
+        studies["个人记录快照与确定性核验"]
+        assistant["LangGraph 受限编排<br/>步数、工具、超时、引用检查"]
+        baseline["无密钥原文证据模式"]
+        publication["原文与规则审核、启用、回退"]
     end
     api --> identity
-    api --> conversation
-    api --> imports
-    api --> releases
-    imports --> files[("私有原文件：内容摘要寻址")]
-    imports --> db[("PostgreSQL：业务、持久任务、审计、版本")]
-    releases --> db
+    api --> catalog
+    api --> studies
+    api --> assistant
+    api --> baseline
+    api --> publication
+    assistant --> catalog
+    assistant --> studies
+    assistant -. "适配已实现；真实调用待验收" .-> model["服务端模型 API"]
+    baseline --> catalog
+    api --> queue["PostgreSQL 持久导入任务"]
+    queue --> worker["独立 Worker<br/>有界子进程解析"]
+    worker --> source["提取结果<br/>供管理员建立不可变候选"]
+    source --> publication
+    publication --> db[("PostgreSQL<br/>版本、指针、快照、执行与审计")]
     identity --> db
-    conversation --> db
-    worker["独立Worker：租约领取、隔离提取、恢复"] -->|"领取任务并提交结果"| db
-    worker --> files
-    subgraph planned["后续模块：虚线为规划，尚未实现"]
-        agent["Agent：状态、补问、预算、停止"]
-        gate["工具层：身份与范围约束、固定版本ID"]
-        tools["RAG证据检索 / 完整课程比较与修读核验"]
-        models["服务端LLM与Embedding适配"]
-    end
-    api -.-> agent
-    agent -.-> gate
-    agent -.-> models
-    gate -.-> tools
-    tools -.->|"课程规则与索引就绪后接入"| db
-    tools -.-> models
-    classDef actual fill:#e8f1ff,stroke:#245da8,color:#112b49
-    classDef future fill:#f5f5f5,stroke:#777,color:#333,stroke-dasharray:5 5
-    class api,identity,conversation,imports,releases,files,db,worker actual
-    class ui,agent,gate,tools,models future
+    studies --> db
+    catalog --> db
+    assistant --> db
+    worker --> files[("私有原文文件")]
+    catalog -. "后续扩展" .-> embedding["语义向量与独立质量评测"]
 ```
 
 ## 统一入口的任务执行

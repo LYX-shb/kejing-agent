@@ -34,6 +34,10 @@ class JsonFormatter(logging.Formatter):
             "reason",
             "exception_type",
             "error_site",
+            "mode",
+            "model_steps",
+            "usage_tokens",
+            "tool_calls",
         ):
             if hasattr(record, key):
                 payload[key] = getattr(record, key)
@@ -87,6 +91,15 @@ class RequestContextMiddleware:
                 headers = MutableHeaders(scope=message)
                 headers["X-Request-ID"] = chosen
                 headers["Cache-Control"] = "no-store"
+                headers["X-Content-Type-Options"] = "nosniff"
+                headers["Referrer-Policy"] = "no-referrer"
+                if scope.get("path") != "/docs":
+                    headers["Content-Security-Policy"] = (
+                        "default-src 'self'; script-src 'self'; style-src 'self'; "
+                        "img-src 'self' data:; connect-src 'self'; font-src 'self'; "
+                        "frame-ancestors 'none'; base-uri 'self'; "
+                        "form-action 'self'; object-src 'none'"
+                    )
             await send(message)
 
         try:
@@ -107,13 +120,17 @@ class RequestContextMiddleware:
                 )
         finally:
             route = getattr(scope.get("route"), "path", "<unmatched>")
+            duration_ms = (time.perf_counter() - started) * 1000
+            metrics = getattr(getattr(scope.get("app"), "state", None), "http_metrics", None)
+            if metrics is not None:
+                metrics.observe(scope["method"], route, status, duration_ms)
             logger.info(
                 "http_request",
                 extra={
                     "method": scope["method"],
                     "route": route,
                     "status_code": status,
-                    "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+                    "duration_ms": round(duration_ms, 2),
                 },
             )
             request_id.reset(token)

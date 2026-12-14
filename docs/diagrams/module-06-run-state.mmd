@@ -1,0 +1,15 @@
+stateDiagram-v2
+    [*] --> running: 校验通过 / 保留幂等键并提交
+    running --> completed: 工具或模型结果、成对问答与审计提交
+    running --> completed: 模型超时、错误或无配置 / 返回明确的证据模式
+    running --> failed: 程序异常 / 回滚结果并记录失败
+    running --> failed: 中断后再次读取且已过期 / execution_interrupted
+    completed --> completed: 相同幂等键与输入 / 原结果重放
+    failed --> failed: 相同幂等键与输入 / 原失败重放
+    completed --> [*]
+    failed --> [*]
+    note right of running
+        模型执行期间不持有数据库事务
+        进程退出不会自动续跑模型
+        过期状态由读取时检查
+    end note

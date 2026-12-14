@@ -1,0 +1,34 @@
+erDiagram
+    USERS ||--o{ STUDY_SNAPSHOTS : owns
+    RULE_VERSIONS ||--o{ STUDY_SNAPSHOTS : pins
+    USERS ||--o{ CONVERSATIONS : owns
+    USERS ||--o{ CHAT_RUNS : owns
+    CONVERSATIONS o|--o{ CHAT_RUNS : groups
+    USERS o|--o{ AUDIT_EVENTS : acts
+    SOURCE_RELEASES ||--o{ RULE_VERSIONS : derives
+    STUDY_SNAPSHOTS {
+        uuid id PK
+        uuid owner_id FK
+        uuid rule_version_id FK
+        string idempotency_key UK
+        string request_sha256
+        jsonb input_payload
+        jsonb result
+    }
+    CHAT_RUNS {
+        uuid id PK
+        uuid owner_id FK
+        uuid conversation_id FK
+        string idempotency_key UK
+        string request_sha256
+        string status
+        jsonb request
+        jsonb response
+        datetime expires_at
+    }
+    RULE_VERSIONS {
+        uuid id PK
+        uuid source_release_id FK
+        string content_sha256
+        jsonb payload
+    }

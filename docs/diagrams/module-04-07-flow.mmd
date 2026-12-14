@@ -1,0 +1,14 @@
+flowchart TD
+    request["统一界面：查询、比较、修读"] --> access{"固定版本可访问？<br/>个人记录属于当前用户？"}
+    access -- 否 --> denied["403 / 404<br/>拒绝且不调用模型"]
+    access -- 是 --> reserve{"登录用户保留幂等执行"}
+    reserve -- 同键不同输入 --> conflict["409 冲突"]
+    reserve -- 已存在 --> replay["返回原结果 / 处理中 / 失败"]
+    reserve -- 新请求 --> release["复制固定上下文<br/>提交并释放数据库连接"]
+    release --> mode{"配置模型？"}
+    mode -- 否 --> fixed["原文证据模式<br/>确定性只读工具"]
+    mode -- 是 --> agent_flow["受限 LangGraph<br/>故障时回退证据模式"]
+    fixed --> persist["问答成对、结果与审计<br/>同一事务保存"]
+    agent_flow --> persist
+    persist -- 成功 --> response["返回回答、出处、版本与工具轨迹"]
+    persist -- 写入或程序故障 --> failed["回滚本轮并记录 failed<br/>不留下半轮问答"]

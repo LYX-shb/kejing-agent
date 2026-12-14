@@ -1,0 +1,12 @@
+flowchart TD
+    start["固定版本、用户上下文与问题"] --> decide["决策节点调用模型"]
+    decide --> final{"工具调用还是最终回答？"}
+    final -- 工具 --> guard{"名称、范围、参数与次数有效？"}
+    guard -- 是 --> tools["执行只读工具并生成证据ID"]
+    guard -- 否 --> rejected["拒绝执行，返回错误观察"]
+    tools --> decide
+    rejected --> decide
+    final -- 回答 --> citations{"格式正确且引用来自本次证据？"}
+    citations -- 是 --> result["返回回答与引用"]
+    citations -- 否 --> fallback["回退原文证据模式"]
+    decide -- 超时 / 步数上限 / 模型故障 --> fallback

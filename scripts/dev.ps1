@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('setup', 'start', 'stop', 'status', 'check', 'run', 'migrate', 'worker', 'test', 'integration', 'smoke')]
+    [ValidateSet('setup', 'start', 'stop', 'status', 'check', 'run', 'migrate', 'worker', 'test', 'integration', 'smoke', 'web-build', 'demo', 'delivery')]
     [string]$Action = 'setup'
 )
 
@@ -40,6 +40,14 @@ try {
         & $projectPython -m pytest -q -m 'not integration'
     } elseif ($Action -eq 'integration') {
         & $projectPython scripts/test_integration.py
+    } elseif ($Action -eq 'web-build') {
+        pnpm --dir frontend install --frozen-lockfile
+        if ($LASTEXITCODE -ne 0) { throw 'Frontend install failed.' }
+        pnpm --dir frontend build
+    } elseif ($Action -eq 'demo') {
+        & $projectPython scripts/seed_demo.py
+    } elseif ($Action -eq 'delivery') {
+        & $projectPython scripts/verify_delivery.py
     } elseif ($Action -eq 'smoke') {
         & $projectPython scripts/smoke_foundation.py
     } else {

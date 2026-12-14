@@ -1,76 +1,51 @@
-# 课径 Kejing Agent
+# 课径 · Kejing Agent
 
-专业比较与修读规划 Agent，面向同一学院的专业认知与培养要求查询。当前处于后端与规则建设阶段，RAG、Agent 编排和用户界面正在后续规划中。
+帮助学生读懂同学院专业差异、查询适用培养要求，并根据个人课程记录核对修读进度。同一个界面，个人记录按账号隔离，管理入口按权限提供。
 
-[项目仓库](https://github.com/LYX-shb/kejing-agent) · [项目导航](docs/README.md) · [总体架构](docs/diagrams/overall-design.md) · [最新交付](docs/learning/03-plan-rules.md)
+[项目导航](docs/README.md) · [使用与演示](docs/guides/running-kejing.md) · [总体架构](docs/diagrams/overall-design.md) · [本轮交付](docs/learning/07-delivery.md) · [GitHub](https://github.com/LYX-shb/kejing-agent)
 
-面向两类用户：帮助报考本校该学院的考生理解交叉专业的差异与培养侧重，为自主排列专业志愿顺序提供依据；帮助在校生查询适用培养方案，并结合个人修读记录掌握进度。以完整后端、可追溯RAG和受约束Agent构建业务闭环。
+![Delivery checks](https://github.com/LYX-shb/kejing-agent/actions/workflows/backend.yml/badge.svg)
 
-本项目从零构建。AI 负责编码，每个模块完成后带读核心代码、检查问题并练习面试追问。
+![统一工作台，合成演示资料](docs/images/workspace-desktop.png)
 
-采用同一个用户界面与统一对话入口，支持专业比较、培养要求查询和个人修读进度核验。两类人群共享这些功能，个人记录和管理操作按权限访问。
+## 当前可用
 
-2026 年 12 月 14 日，模块 3 已增加[规则版本保存、审核与启用](docs/learning/03-rule-versions.md)。8 份执行计划的原文与规则快照均已保存为待审版本。61 项应用测试、69 项真实数据库测试通过，开发库为 0005_rules，应用版本 0.3.2。规则审批明确保留配套、互认及毕业条件局限，个人核验、RAG 与 Agent 仍待实现。
+0.4.0，无密钥本机交付：带出处的原文查询、完整课程比较、个人修读快照、成对对话、资料审核发布与回退。FastAPI、PostgreSQL、SQLAlchemy/Alembic 后端，React/TypeScript 前端。
 
-## 快速定位
+LangGraph 受限工具编排及模型适配已实现并用替身验证。当前按用户要求先完成无需密钥的部分，页面使用原文证据模式；真实模型调用、语义 embedding 和模型质量尚未验收。公网环境未决定，已准备部署文件。
 
-| 要找什么 | 从这里打开 |
+本机已有华南农业大学数学与信息学院（软件学院）2024 级 8 份真实资料、54 页、768 条课程记录，仍待审核，不随公开仓库上传。两份明确标注的合成方案用于公开流程复现。核验覆盖范围有限，未知条件保留，不作正式毕业认定。
+
+## 本地启动
+
+需要 Python 3.12、uv、Node 24、pnpm 11.25.0，以及 PostgreSQL；Windows 便携开发库操作见[环境说明](docs/guides/development-environment.md)。
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 setup
+powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 start
+powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 migrate
+powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 web-build
+# 可选合成演示；本机账号写入被忽略的 .local/demo-accounts.json
+powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 demo
+powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 run
+~~~
+
+打开[课径界面](http://127.0.0.1:8000/)。导入资料需在另一个终端运行 dev.ps1 worker。公开仓库保存代码与文档，不代替后端服务部署。[容器与备份恢复](docs/guides/deployment.md) · [演示步骤](docs/guides/running-kejing.md)。
+
+## 验证与学习
+
+79 项应用/算法/模型替身测试、77 项真实 PostgreSQL 测试与 6 条浏览器流程通过。另有真实资料精确查找探测、有限本机负载测量和独立库备份恢复，详见[证据与限制](docs/learning/07-delivery.md)，不能包装为生产性能或模型准确率。
+
+| 目的 | 入口 |
 | --- | --- |
-| 最新规则草稿、课程核对与待确认项 | [规则交付](docs/learning/03-plan-rules.md)、[真实资料验证](docs/learning/03-plan-review.md)、[流程图](docs/diagrams/module-03-guide.md) |
-| 原文审核发布、版本回退与架构升级 | [版本管理交付](docs/learning/03-source-publication.md)、[操作说明](docs/guides/source-publication.md)、[流程与ER图](docs/diagrams/module-03-guide.md) |
-| 模块2做了什么、怎样导入资料 | [模块2交付](docs/learning/02-document-import.md)、[操作说明](docs/guides/document-import.md)、[流程和状态图](docs/diagrams/module-02-guide.md) |
-| 找代码、文件位置、存放规范 | **[项目总导航](docs/README.md)** |
-| 查看模块1执行清单与审查历史 | [固定执行清单](docs/guides/luna-module-01-handoff.md)、[当前审查与验证](docs/learning/01-identity-and-access-review.md) |
-| 我问过的问题、解决方法、后续验证、面试追问 | **[问题与验证记录](docs/learning/questions-and-validation.md)** |
-| 按需读核心代码 | **[模块2导入导读](docs/learning/02-document-import.md)**、[模块1身份与对话归属导读](docs/learning/01-identity-and-access.md)、[模块0底座导读](docs/learning/00-foundation.md) |
-| 启动、停止、配置、运行测试 | [开发环境操作](docs/guides/development-environment.md) |
-| 总体方案和后续开发顺序 | [总体设计](docs/design/system-design.md)、[模块路线](docs/design/project-roadmap.md) |
+| 找代码、文件与目录规范 | [项目导航](docs/README.md) |
+| 了解边界和实现顺序 | [产品范围](docs/design/product-scope.md)、[交付范围](docs/design/delivery-plan.md) |
+| 读本轮核心代码与面试点 | [原文查询](docs/learning/04-evidence-query.md)、[业务工具](docs/learning/05-business-tools.md)、[Agent](docs/learning/06-controlled-agent.md)、[界面与交付](docs/learning/07-delivery.md) |
+| 读身份、导入和规则历史 | [模块1](docs/learning/01-identity-and-access.md)、[模块2](docs/learning/02-document-import.md)、[规则版本](docs/learning/03-rule-versions.md) |
+| 找自己的问题与待验证项 | [持续记录](docs/learning/questions-and-validation.md) |
+| 确认哪些可以写简历 | [展示依据](docs/guides/resume-evidence.md) |
+| 了解采用的 skill | [技能来源与适配](docs/guides/third-party-skills.md) |
 
-## 本地运行
+项目从零构建，旧仓库只作经验与反例。AI 编码和验证，用户通过方案讨论、核心代码导读与问题审查参与。可直接在聊天中说：“按 agent-module-delivery 带我读模块5，用通俗话沿一次真实请求讲清核心代码和取舍。”
 
-在项目目录执行；由AI操作时不要求用户手动输入：
-
-```powershell
-# 初次准备；已有环境可跳过
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 setup
-# 启动数据库，应用迁移，再启动API（当前终端持续运行）
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 start
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 migrate
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 run
-```
-
-访问[API交互文档](http://127.0.0.1:8000/docs)、[存活检查](http://127.0.0.1:8000/health/live)和[就绪检查](http://127.0.0.1:8000/health/ready)。API没有自启服务，需先运行上述启动命令。模块0无需模型API Key。
-
-运行应用测试使用`dev.ps1 test`，真实数据库集成使用`dev.ps1 integration`。详细命令、配置与验证边界见[开发环境](docs/guides/development-environment.md)，先学习[模块0代码导读](docs/learning/00-foundation.md)。
-
-处理资料还需在另一个终端执行`dev.ps1 worker`。API与Worker共享持久文件目录；当前没有上传页面，见[资料导入操作](docs/guides/document-import.md)。
-
-## 现在可以直接使用
-
-在本项目的聊天中输入：
-
-```text
-$agent-module-delivery 带我读模块0，沿一次 /health/ready 请求解释核心代码，再检查失败路径并练习面试。
-```
-
-模块完成后可以继续：
-
-```text
-按项目约定带我读刚完成的模块，先定位核心入口和三到五处关键函数，再检查失败路径和测试盲区。
-```
-
-遇到问题时可以输入：
-
-```text
-$agent-module-delivery 排查这个问题：先建立可重复的失败场景，给出证据，再修复并回归，最后带我读关键差异。
-```
-
-若新技能尚未出现在选择器中，可以直接要求读取 `.agents/skills/agent-module-delivery/SKILL.md` 后执行；这也能使用完整流程。
-
-完整文件目录、代码按功能定位和新增文件规范统一维护在[项目总导航](docs/README.md)。
-
-## 迭代保存
-
-本项目以 Kejing Agent 为名保存在用户指定的公开仓库 [LYX-shb/kejing-agent](https://github.com/LYX-shb/kejing-agent)，后续按模块提交代码、测试、图与导读。历史验证记录保留当时状态，当前提交和远程状态以 Git 为准。仓库托管范围为代码和文档，API 与数据库需要单独运行。
-
-培养方案原件、提取明细、本地数据库及真实配置保存在被忽略的 `.local/` 和 `.env` 中。复现实测需提供自己的资料，自动化测试使用明确标注的合成样例。第三方技能来源和许可见[接入记录](docs/guides/third-party-skills.md)。
+培养方案原件、完整提取、数据库、成绩、配置、账号和运行产物留在被忽略的 .local/ 与 .env。第三方技能和许可见接入说明；没有把未调用的模型或未运行的评测记为成果。

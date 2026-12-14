@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-14",
+  "application_version": "0.4.0",
+  "schema_revision": "0007_chat",
+  "authorization": "user requested no-key delivery first; model later, deployment files first",
+  "application_tests": {
+    "passed": 79,
+    "log": ".local/application-delivery.log",
+    "boundary": "scripted model/HTTP mocks and no-DB application tests"
+  },
+  "integration_tests": {
+    "passed": 77,
+    "log": ".local/integration-delivery.log",
+    "boundary": "real PostgreSQL 17.11 in unique disposable test database"
+  },
+  "browser": {
+    "passed": 6,
+    "engine": "local Edge headless through Playwright 1.66.0",
+    "viewports": [
+      "1440x960",
+      "390x844"
+    ],
+    "trace_har": "disabled",
+    "credentials": "ignored local file, never committed"
+  },
+  "format_and_build": {
+    "ruff": "passed",
+    "prettier": "passed",
+    "typescript_vite": "passed"
+  },
+  "load_sample": {
+    "run_at_utc": "2026-12-14T13:46:07.423498+00:00",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "base_url": "http://127.0.0.1:8000",
+    "checks_passed": [
+      "/health/live",
+      "/health/ready",
+      "/api/plans",
+      "/api/chat/status",
+      "built_frontend_and_asset",
+      "personal_and_metrics_require_login",
+      "complete_comparison",
+      "same_code_credit_difference",
+      "no_equivalence_claim",
+      "search_scope_and_citation_locator",
+      "top_k_boundary",
+      "chat_calls_deterministic_comparison"
+    ],
+    "model_quality_evaluated": false,
+    "load_scope": "local ready + public catalog; not model or production capacity",
+    "requests": 120,
+    "concurrency": 4,
+    "status_counts": {
+      "200": 120
+    },
+    "elapsed_seconds": 0.551,
+    "requests_per_second": 217.77,
+    "p50_ms": 16.86,
+    "p95_ms": 22.13
+  },
+  "real_data": {
+    "plans": 8,
+    "pdf_pages": 54,
+    "course_rows": 768,
+    "review_status": "pending",
+    "retrieval_probes": 48,
+    "matched_at_5": 48,
+    "independent_gold_set": false,
+    "model_quality": false
+  },
+  "backup_restore": {
+    "run_at_utc": "2026-12-14T13:27:39.037231+00:00",
+    "tables": 16,
+    "source_blobs": 10,
+    "row_content_equal": true,
+    "isolated_restore_database_removed": true,
+    "private_backup": ".local/backups/"
+  },
+  "ci": {
+    "workflow": ".github/workflows/backend.yml",
+    "checks": [
+      "all Python tests",
+      "frontend build",
+      "browser acceptance",
+      "bounded smoke/load",
+      "multi-stage image build",
+      "production container with real DB and static assets"
+    ],
+    "result": "see GitHub Actions for the exact commit"
+  },
+  "diagram_validation": {
+    "engine": "Mermaid 12.2.0",
+    "rendered": [
+      "system-architecture",
+      "module-04-07-flow",
+      "module-04-07-data",
+      "module-06-run-state",
+      "module-06-graph-flow"
+    ],
+    "png_reviewed": true
+  },
+  "not_verified": [
+    "real model calls and tool-selection quality",
+    "semantic embeddings/hybrid/reranker",
+    "public deployment and target-environment restore",
+    "official plan approval and complete graduation recognition"
+  ],
+  "not_claimed": [
+    "production users or experience",
+    "production concurrency capacity",
+    "RAGAS or generated-answer accuracy",
+    "DeepSeek delegation execution"
+  ]
+}
