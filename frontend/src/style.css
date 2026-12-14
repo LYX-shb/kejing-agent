@@ -13,6 +13,27 @@
   --paper: #fff;
   --sidebar: #edf3f6;
 }
+.mobile-history {
+  display: none;
+}
+@media (max-width: 700px) {
+  .mobile-history {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-history select {
+    padding: 4px 8px;
+    font-size: 11px;
+    flex: 1;
+  }
+  .mobile-history button {
+    white-space: nowrap;
+    font-size: 11px;
+  }
+}
 * {
   box-sizing: border-box;
 }

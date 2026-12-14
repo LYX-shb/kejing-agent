@@ -338,7 +338,14 @@ export function App() {
       </aside>
       <div className="workspace">
         <header className="topbar">
-          <div className="mobile-brand">课径</div>
+          <button
+            className="mobile-brand"
+            aria-label="新对话"
+            disabled={busy}
+            onClick={newConversation}
+          >
+            课径
+          </button>
           <span className="page-name">{titles[tab]}</span>
           <div className="header-actions">
             <span className={"mode-badge " + (modelReady ? "" : "quiet")}>
@@ -397,6 +404,31 @@ export function App() {
             <button onClick={() => setTab("admin")}>资料管理</button>
           )}
         </div>
+        {user && history.length > 0 && (
+          <div className="mobile-history">
+            <label className="sr-only" htmlFor="mobile-conversations">
+              历史对话
+            </label>
+            <select
+              id="mobile-conversations"
+              value={conversation ?? ""}
+              disabled={busy}
+              onChange={(e) => {
+                if (e.target.value) void loadConversation(e.target.value);
+              }}
+            >
+              <option value="">最近对话（{history.length}）</option>
+              {history.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title}
+                </option>
+              ))}
+            </select>
+            <button disabled={busy} onClick={newConversation}>
+              新对话
+            </button>
+          </div>
+        )}
         {tab === "chat" && (
           <div className={"chat-layout " + (citation ? "with-evidence" : "")}>
             <main className="chat-main">

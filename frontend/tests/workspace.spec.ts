@@ -126,6 +126,21 @@ test("手机布局无横向溢出，键盘可关闭弹窗并退出", async ({ pa
     page.getByRole("button", { name: "退出", exact: true }),
   ).toBeVisible();
   await page.screenshot({ path: "test-results/mobile.png" });
+  await page
+    .getByRole("textbox", { name: "向课径提问" })
+    .fill("程序设计基础 学分");
+  await page.getByRole("button", { name: "发送问题" }).click();
+  await expect(page.locator(".assistant-message")).toBeVisible();
+  await expect(page.getByLabel("历史对话", { exact: true })).toBeVisible();
+  await page
+    .getByRole("button", { name: "新对话", exact: true })
+    .first()
+    .click();
+  await expect(page.locator(".assistant-message")).toHaveCount(0);
+  const history = page.getByLabel("历史对话", { exact: true });
+  const value = await history.locator("option").nth(1).getAttribute("value");
+  await history.selectOption(value!);
+  await expect(page.locator(".assistant-message").first()).toBeVisible();
   await page.getByRole("button", { name: "退出", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "登录", exact: true }),
