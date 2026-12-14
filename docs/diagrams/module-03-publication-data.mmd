@@ -1,0 +1,32 @@
+erDiagram
+    USERS ||--o{ SOURCE_RELEASES : creates_reviews
+    IMPORT_JOBS ||--o| SOURCE_RELEASES : snapshots
+    SOURCE_RELEASES |o--o{ PUBLICATION_POINTERS : current
+    SOURCE_RELEASES ||--o{ PUBLICATION_EVENTS : target
+    SOURCE_RELEASES |o--o{ PUBLICATION_EVENTS : previous
+    USERS ||--o{ PUBLICATION_EVENTS : operates
+    SOURCE_RELEASES {
+        uuid id PK
+        uuid import_job_id FK,UK
+        string scope_key "范围与版本标签联合唯一"
+        string version_label
+        string manifest_sha256
+        jsonb scope
+        jsonb units "固定原文快照"
+        string review_status "pending / approved / rejected"
+        uuid reviewed_by FK
+    }
+    PUBLICATION_POINTERS {
+        string scope_key PK
+        uuid release_id FK "首次发布前可空"
+        int generation "并发保护序号"
+    }
+    PUBLICATION_EVENTS {
+        uuid id PK
+        string scope_key "与generation联合唯一"
+        int generation
+        uuid release_id FK
+        uuid previous_release_id FK
+        string action "publish / rollback"
+        string reason
+    }

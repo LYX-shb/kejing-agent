@@ -1,0 +1,20 @@
+flowchart TD
+    inspect["环境复查：完成"] --> setup["隔离环境、锁依赖与本地Postgres：完成"]
+    setup --> scaffold["应用工厂与配置校验：完成"]
+    scaffold --> database["连接池与迁移基线：完成"]
+    scaffold --> logging["请求ID、JSON日志与安全异常：完成"]
+    database --> health["存活与就绪接口：完成"]
+    logging --> health
+    health --> verify{"正常、断库、超时及恢复验证"}
+    verify -->|"失败时"| fix["定位、修复并复跑失败场景"]
+    fix --> verify
+    verify -->|"本机通过"| learning["校正图、保存证据与核心代码导读"]
+    learning --> container["容器与CI配置已编写，运行待验证"]
+    learning --> version["本地文件已保存，Git提交与远程同步待身份及目标"]
+
+    classDef done fill:#E6F4EA,stroke:#337044,color:#173D22
+    classDef pending fill:#FFF1CC,stroke:#966700,color:#453000
+    classDef failure fill:#FCE8E6,stroke:#AD3434,color:#5F1717
+    class inspect,setup,scaffold,database,logging,health,learning done
+    class verify,container,version pending
+    class fix failure

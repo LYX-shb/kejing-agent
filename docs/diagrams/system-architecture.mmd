@@ -1,0 +1,35 @@
+flowchart TB
+    ui["统一界面与对话入口（待实现）"] -.-> api["FastAPI：身份、参数、请求ID"]
+    subgraph online["API进程：模块化单体（已实现）"]
+        identity["identity：登录、权限"]
+        conversation["conversations：个人对话归属"]
+        imports["imports：提交、去重、任务状态"]
+        releases["publications：原文快照、审核、发布回退"]
+    end
+    api --> identity
+    api --> conversation
+    api --> imports
+    api --> releases
+    imports --> files[("私有原文件：内容摘要寻址")]
+    imports --> db[("PostgreSQL：业务、持久任务、审计、版本")]
+    releases --> db
+    identity --> db
+    conversation --> db
+    worker["独立Worker：租约领取、隔离提取、恢复"] -->|"领取任务并提交结果"| db
+    worker --> files
+    subgraph planned["后续模块：虚线为规划，尚未实现"]
+        agent["Agent：状态、补问、预算、停止"]
+        gate["工具层：身份与范围约束、固定版本ID"]
+        tools["RAG证据检索 / 完整课程比较与修读核验"]
+        models["服务端LLM与Embedding适配"]
+    end
+    api -.-> agent
+    agent -.-> gate
+    agent -.-> models
+    gate -.-> tools
+    tools -.->|"课程规则与索引就绪后接入"| db
+    tools -.-> models
+    classDef actual fill:#e8f1ff,stroke:#245da8,color:#112b49
+    classDef future fill:#f5f5f5,stroke:#777,color:#333,stroke-dasharray:5 5
+    class api,identity,conversation,imports,releases,files,db,worker actual
+    class ui,agent,gate,tools,models future

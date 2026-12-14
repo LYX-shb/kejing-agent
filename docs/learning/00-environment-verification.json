@@ -1,0 +1,35 @@
+{
+  "setup_is_idempotent_and_preserves_credentials": true,
+  "wrong_password_rejected": true,
+  "stopped_database_detected_by_real_connection_check": true,
+  "restart_and_real_database_check": true,
+  "listen_addresses": "127.0.0.1",
+  "environment": {
+    "python": "3.12.13",
+    "isolated_environment": true,
+    "dependencies": {
+      "fastapi": "0.162.0",
+      "uvicorn": "0.54.0",
+      "SQLAlchemy": "2.0.55",
+      "alembic": "1.20.1",
+      "psycopg": "3.3.6",
+      "pydantic-settings": "2.16.1",
+      "pytest": "9.1.1",
+      "httpx": "0.28.1",
+      "ruff": "0.17.3"
+    },
+    "real_database": {
+      "database": "academic_agent",
+      "user": "academic_app",
+      "postgresql": "17.11",
+      "non_admin_role": true,
+      "temporary_write_and_rollback": true
+    }
+  },
+  "verification_date": "2026-10-27",
+  "scope": "Module 0 environment preparation only; no application HTTP tests, migrations, model calls, Docker or remote CI execution.",
+  "dependency_lock_and_offline_sync_verified": true,
+  "lint_and_format_verified": true,
+  "powershell_entrypoint_setup_and_check_verified": true,
+  "secrets_and_runtime_ignored_by_git": true
+}

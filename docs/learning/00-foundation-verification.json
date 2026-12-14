@@ -1,0 +1,94 @@
+{
+  "date": "2026-10-28",
+  "timezone": "Asia/Shanghai",
+  "scope": "module 0 backend foundation; no business or model implementation",
+  "environment": {
+    "python": "3.12.13",
+    "postgresql": "17.11",
+    "os": "Windows",
+    "app_role_superuser": false
+  },
+  "application_tests": {
+    "command": ".venv/Scripts/python.exe -m pytest -q -m \"not integration\"",
+    "passed": 20,
+    "integration_deselected": 6
+  },
+  "real_database_tests": {
+    "command": ".venv/Scripts/python.exe scripts/test_integration.py",
+    "passed": 6,
+    "unit_deselected": 20,
+    "database_isolation": "unique temporary academic_agent_test_* database",
+    "cleanup": "only the database created for this run"
+  },
+  "checks_passed": [
+    "ruff check",
+    "ruff format --check",
+    "uv lock --check",
+    "uv pip check",
+    "PowerShell syntax parse",
+    "YAML syntax parse (temporary PyYAML, no project dependency added)"
+  ],
+  "warnings": [
+    "StarletteDeprecationWarning: httpx TestClient support is deprecated; current locked tests pass"
+  ],
+  "migration": {
+    "head": "0001_baseline",
+    "business_tables": 0,
+    "clean_database_upgrade_verified": true,
+    "missing_or_empty_version_rejected": true,
+    "upgrade_recovery_verified": true
+  },
+  "real_http_fault_verification": [
+    {
+      "phase": "before-stop",
+      "live": 200,
+      "ready": 200,
+      "ready_duration_ms": 233.13,
+      "reason": null
+    },
+    {
+      "phase": "database-stopped",
+      "live": 200,
+      "ready": 503,
+      "ready_duration_ms": 1998.65,
+      "reason": "database_timeout"
+    },
+    {
+      "phase": "after-restart",
+      "live": 200,
+      "ready": 200,
+      "ready_duration_ms": 212.45,
+      "reason": null
+    }
+  ],
+  "log_secret_check": "passed",
+  "database_restored": true,
+  "api_process_stopped": true,
+  "interpretation": "single fault experiment, not a latency benchmark or load test",
+  "not_run": [
+    "Docker build and compose startup",
+    "remote GitHub CI",
+    "network partition/DNS fault",
+    "business transaction tests",
+    "model/RAG/Agent evaluation",
+    "multi-process load"
+  ],
+  "git": {
+    "files_saved_and_staged": true,
+    "commit_created": false,
+    "tag_created": false,
+    "remote_configured": false,
+    "reason": "author identity and new remote target not supplied"
+  },
+  "diagrams": {
+    "mermaid": "12.2.0",
+    "syntax_and_render": "passed",
+    "formats": [
+      "mmd",
+      "svg",
+      "png"
+    ],
+    "source_blocks_synced": true,
+    "visual_review": "passed"
+  }
+}

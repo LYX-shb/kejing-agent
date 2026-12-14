@@ -1,0 +1,300 @@
+{
+  "date": "2026-11-01",
+  "timezone": "Asia/Shanghai",
+  "status": "module 1 local scope complete; production deployment and later business modules not included",
+  "authoring_context": "Current chat prepared implementation/review; user will forward fixed tasks to Luna; no other agent was invoked",
+  "runtime": {
+    "python": "3.12.13",
+    "postgresql": "17.11",
+    "system": "Windows",
+    "application_role_is_superuser": false
+  },
+  "dependency_versions": {
+    "fastapi": "0.162.0",
+    "SQLAlchemy": "2.0.55",
+    "alembic": "1.20.1",
+    "pwdlib": "0.3.1",
+    "argon2-cffi": "25.1.0",
+    "anyio": "4.15.1",
+    "pytest": "9.1.1"
+  },
+  "handoff_baseline_application_tests": {
+    "command": ".venv/Scripts/python.exe -m pytest -q -m \"not integration\"",
+    "passed": 32,
+    "integration_deselected": 27
+  },
+  "handoff_baseline_real_database_tests": {
+    "command": ".venv/Scripts/python.exe scripts/test_integration.py",
+    "passed": 27,
+    "application_deselected": 32,
+    "target": "unique isolated academic_agent_test_* database",
+    "cleanup": "only database created by that invocation"
+  },
+  "coverage": [
+    "baseline and clean schema upgrade",
+    "schema model comparison and actual alembic check",
+    "real password verification and opaque token digest",
+    "expired/revoked/disabled/forged token rejection",
+    "logout current token only",
+    "cross-user read/write/list ownership and forged headers",
+    "concurrent user isolation",
+    "admin gate and dynamic demotion",
+    "request-correlated metadata audit",
+    "create/rename fault rollback",
+    "username uniqueness under barrier-synchronized competing inserts",
+    "password worker saturation fails fast",
+    "independent HTTP server auth/ownership/logout and safe logs"
+  ],
+  "failure_before_fix": [
+    {
+      "issue": "test module import name collision",
+      "observed": "pytest collection error; fixed with importlib mode"
+    },
+    {
+      "issue": "password admission queues instead of rejecting when busy",
+      "command": "scripts/test_integration.py",
+      "observed": {
+        "passed": 26,
+        "failed": 1
+      },
+      "test": "test_full_password_slots_reject_without_waiting",
+      "fix": "nonblocking admission + 429 + finally release; regression retained"
+    },
+    {
+      "issue": "alembic check suggests removing internal version table",
+      "command": "python -m alembic check",
+      "observed": "FAILED: New upgrade operations detected: remove_table alembic_version",
+      "fix": "exclude internal version table from metadata comparison; actual command.check regression retained"
+    }
+  ],
+  "main_development_database": {
+    "revision": "0002_identity",
+    "upgrade_completed": true,
+    "alembic_check": "No new upgrade operations detected",
+    "actual_user_accounts_created": false
+  },
+  "real_http_fault_verification": [
+    {
+      "phase": "before-stop",
+      "live": 200,
+      "ready": 200,
+      "ready_duration_ms": 33.78,
+      "reason": null
+    },
+    {
+      "phase": "database-stopped",
+      "live": 200,
+      "ready": 503,
+      "ready_duration_ms": 2025.45,
+      "reason": "database_timeout"
+    },
+    {
+      "phase": "after-restart",
+      "live": 200,
+      "ready": 200,
+      "ready_duration_ms": 39.16,
+      "reason": null
+    }
+  ],
+  "log_secret_check": "passed",
+  "database_restored": true,
+  "api_process_stopped": true,
+  "checks_passed": [
+    "ruff check .",
+    "ruff format --check .",
+    "uv lock --check",
+    "uv pip check",
+    "provision --help"
+  ],
+  "warnings": [
+    "StarletteDeprecationWarning for httpx TestClient; not suppressed"
+  ],
+  "not_run": [
+    "Docker",
+    "remote GitHub Actions",
+    "public deployment",
+    "browser token storage/CSRF implementation",
+    "distributed rate limiting",
+    "load/capacity benchmark",
+    "model/RAG/Agent evaluation"
+  ],
+  "pending_at_original_handoff": [
+    "four specified boundary/lifecycle regressions",
+    "render and visually verify module diagrams",
+    "module 1 code walkthrough and final module documentation",
+    "rerun final checks and append factual handoff results"
+  ],
+  "original_baseline_file_sha256": {
+    "app/main.py": "9456e083fafc9e73a58c97757b44377eb8628d3b7db151a228055959a9617a8a",
+    "app/database.py": "82d2a42b79ef6838eab8a4a0ffd906833ec3a6391de498d6d58326e46abcdac1",
+    "app/modules/identity/service.py": "f29533e3a9e35b9281e4eddf6bf83a39807137f8deaae97f95a82e457ce38685",
+    "app/modules/identity/dependencies.py": "fe5b8929ffea625f21b242b65d6ba73b0ad77fe0170b3ded969e2043f42932e0",
+    "app/modules/identity/security.py": "fbb1827baf3ebeebe71910a6562b12a6910747d2fc0a6e78c4a7bad2b7ab1137",
+    "app/modules/conversations/service.py": "4c53c01fe2593ea518ff14d766b0d38be31094592d6164726d99856cfe9d5806",
+    "app/modules/conversations/repository.py": "5e6de7589c9a2094cd9e16331aada3f3d9ee6b22312b0b67965ef5d1bdd41580",
+    "migrations/env.py": "e945304ee8e168a171978881987e0d758766a0b5ff58e9d36cc190af835c9602",
+    "migrations/versions/0002_identity.py": "9b3d48a833556fe20dfa5bb5e95c6e3ea572f4316b8a05dcbcf737d5601f7f10",
+    "pyproject.toml": "db8e0e84f455f7a9943ee28cc3545f9ca5429c2dc9e2e97d0e2c03b30b1c6973",
+    "uv.lock": "ef92f572e0bfab3a20af3de821db18296e68f958cdc62bd4a474deed32ecb589"
+  },
+  "git": {
+    "commit_created": false,
+    "tag_created": false,
+    "remote_sync": false,
+    "reason": "author identity and new remote target not supplied"
+  },
+  "post_handoff_execution": {
+    "date": "2026-11-01",
+    "executor": "current chat assistant following the user's direct instruction; Luna was not invoked",
+    "L1_baseline": {
+      "result": "passed before edits",
+      "application_tests": 32,
+      "real_database_tests": 27,
+      "migration_head": "0002_identity"
+    },
+    "L2_changes": [
+      "Added disabled-account login denial integration test; asserted 401, Bearer challenge, no token and no new auth session",
+      "Added PATCH owner_id injection integration test; asserted 422 and unchanged title/owner in PostgreSQL",
+      "Added password-verification exception test; asserted safe 500, no token/log detail, limiter count returned to zero, then same client logged in successfully",
+      "Moved lifespan preparation inside try/finally so an initialized Database is closed when startup preparation fails"
+    ],
+    "startup_regression_before_fix": {
+      "test": "test_database_closes_when_startup_preparation_fails",
+      "observed": "RuntimeError during dummy hash; Database.close await count was 0",
+      "after_fix": "passed; close awaited exactly once"
+    },
+    "L3_diagrams": {
+      "mermaid": "12.2.0",
+      "rendered": [
+        "module-00-health-sequence: .mmd, .svg and .png; current readiness revision 0002_identity; 0001_baseline labeled historical start",
+        "module-01-access-sequence: .mmd, .svg and .png",
+        "module-01-data-model: .mmd, .svg and .png"
+      ],
+      "syntax_parse": "passed",
+      "visual_review": "passed; no clipping or overlap observed"
+    },
+    "L4_documentation": [
+      "Added docs/learning/01-identity-and-access.md with real request chain, five function locations, tests, limitations, interview prompts and a requirement-change question",
+      "Updated module task, README, docs navigation, system design, roadmap, local account instructions, module 0 historical migration wording and Q/V tracking"
+    ],
+    "L5_final_checks": {
+      "ruff_check": "passed",
+      "ruff_format_check": "passed; 60 files already formatted",
+      "application_tests": {
+        "passed": 33,
+        "deselected": 30
+      },
+      "postgresql_integration_tests": {
+        "passed": 30,
+        "deselected": 33,
+        "database": "unique academic_agent_test_* database"
+      },
+      "alembic_current": "0002_identity (head)",
+      "alembic_check": "No new upgrade operations detected",
+      "uv_lock_check": "passed",
+      "uv_pip_check": "all installed packages compatible",
+      "smoke": {
+        "port_8000_free_before_run": true,
+        "before_stop": {
+          "live": 200,
+          "ready": 200,
+          "ready_duration_ms": 34.67
+        },
+        "database_stopped": {
+          "live": 200,
+          "ready": 503,
+          "ready_duration_ms": 1999.5,
+          "reason": "database_timeout"
+        },
+        "after_restart": {
+          "live": 200,
+          "ready": 200,
+          "ready_duration_ms": 265.91
+        },
+        "log_secret_check": "passed",
+        "database_restored": true,
+        "api_process_stopped": true
+      },
+      "documentation": {
+        "valid_local_markdown_links": 222,
+        "mermaid_source_blocks_match_files": 3,
+        "core_function_line_references_valid": 5,
+        "stale_first_party_paths_found": false
+      },
+      "remaining_warning": "StarletteDeprecationWarning for httpx TestClient; preserved"
+    },
+    "limitations": [
+      "Docker and remote GitHub Actions not run",
+      "No public deployment, browser token storage/CSRF implementation, distributed rate limiting, load benchmark or model/RAG/Agent evaluation",
+      "Starlette httpx TestClient deprecation warning remains visible"
+    ],
+    "post_smoke_state": {
+      "development_database": "running",
+      "port_8000": "free",
+      "smoke_api_process": "stopped"
+    },
+    "git_stage_audit": {
+      "commit_created": false,
+      "tag_created": false,
+      "remote_sync": false,
+      "reason": "no author identity or authorized new remote target; stage only",
+      "credential_scan": "passed; no .env/.local/.venv paths or actual local credentials",
+      "staged_files": 145
+    }
+  },
+  "current_file_sha256": {
+    "app/main.py": "614fc558d1e67530e539165d46b04baa3766f8152b30bd3a980583b1d49e769a",
+    "tests/api/test_identity.py": "7e3228eb340585ded8ec3a10f4f8466764587ed44d0b743115c57777e916eb42",
+    "tests/integration/test_identity.py": "6bec1e5d77b43b0628ce751be268f5d92f76f28240d7181a147fc68938deb31d",
+    "docs/diagrams/module-00-health-sequence.mmd": "aac463930530a18f38757559d23c55032ab0597228de90c8a9cd84975e0ce51b",
+    "docs/diagrams/module-01-access-sequence.mmd": "6ca6aaf6e5e05a0793b13217924d3f5ba39e550e773a67b7140b97eea0a7df0c",
+    "docs/diagrams/module-01-data-model.mmd": "cc370a4a23a612175b835284661428f48b69d028d106f8dd2df16bd190561341",
+    "docs/learning/01-identity-and-access.md": "3726a74b58feda1cfcc870812c0c47dee268c45a3c8894aef1eca4d784bd7c97",
+    "docs/learning/01-identity-and-access-review.md": "770d74ebb8f7c3752b5ee2563ad949e54a40766cc2fec2eb6d15c4692729612e",
+    "docs/learning/questions-and-validation.md": "7c1ad9009f7842ddec23a3eb9b195f7da4bc5f517d1731fe880842931134ef41"
+  },
+  "file_fingerprint_history": [
+    {
+      "date": "2026-11-01",
+      "context": "Previous delivery snapshot retained before learning-entry documentation corrections",
+      "algorithm": "SHA-256 of raw file bytes recorded at previous delivery",
+      "files": {
+        "app/main.py": "614fc558d1e67530e539165d46b04baa3766f8152b30bd3a980583b1d49e769a",
+        "tests/api/test_identity.py": "7e3228eb340585ded8ec3a10f4f8466764587ed44d0b743115c57777e916eb42",
+        "tests/integration/test_identity.py": "6bec1e5d77b43b0628ce751be268f5d92f76f28240d7181a147fc68938deb31d",
+        "docs/diagrams/module-00-health-sequence.mmd": "aac463930530a18f38757559d23c55032ab0597228de90c8a9cd84975e0ce51b",
+        "docs/diagrams/module-01-access-sequence.mmd": "815f4177434f7cf237ea79b80dd56a67c4f6876abc95784353cb7ca39e791e3f",
+        "docs/diagrams/module-01-data-model.mmd": "cc370a4a23a612175b835284661428f48b69d028d106f8dd2df16bd190561341",
+        "docs/learning/01-identity-and-access.md": "addee474140d251d5b947e90d97240cb1fe7f8f29067dc11addcab014d8d1a15",
+        "docs/learning/01-identity-and-access-review.md": "321faadb6b24f0ce7d6ccfa652d50b044031add5766ec0eaa2b73a4391aa4219",
+        "docs/learning/questions-and-validation.md": "71c7812a7c23e33057717442f02be348e74b3f91782b3797ffb885ed3431f5ec"
+      }
+    }
+  ],
+  "learning_entry_recheck": {
+    "date": "2026-11-01",
+    "runtime_code_changed": false,
+    "application_tests": {
+      "passed": 33,
+      "deselected": 30
+    },
+    "real_postgresql_tests": {
+      "passed": 30,
+      "deselected": 33,
+      "isolation": "unique academic_agent_test_* database"
+    },
+    "ruff_check": "passed",
+    "ruff_format": "60 files already formatted",
+    "migration": "0002_identity (head); no new upgrade operations",
+    "documentation_corrections": [
+      "Sequence now reads account and releases connection before acquiring password admission; second account read is before accept/deny decision",
+      "Removed misleading single-use token wording; valid token may be used repeatedly until expired or revoked"
+    ],
+    "diagram": "Mermaid 12.2.0 parse/render passed; changed sequence PNG visually inspected; source block synchronized",
+    "valid_local_markdown_links": 223,
+    "warning": "Existing Starlette/httpx TestClient deprecation warning remains",
+    "smoke_rerun": false,
+    "learning_position": "First guided lesson: password login, returned token, repeated requests with Authorization header; user understanding pending"
+  },
+  "current_file_sha256_convention": "SHA-256 of UTF-8 text normalized to LF; refreshed after documentation edits; matches Git text normalization"
+}

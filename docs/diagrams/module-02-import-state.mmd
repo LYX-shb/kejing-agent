@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> queued: 文件与任务已持久化
+    queued --> running: 认领并增加尝试次数
+    running --> succeeded: 有效认领下原文与审计同事务提交
+    running --> failed: 解析错误、超时或损坏
+    running --> running: 认领过期且次数未满，换新凭证重做
+    running --> failed: 认领过期且已尝试三次
+    failed --> queued: 管理员重试且累计次数未满
+    succeeded --> [*]: 仅完成提取，未进入公开查询
+    note right of running
+        旧执行者凭证失效后不能覆盖结果
+        停止Worker不会删除任务
+    end note

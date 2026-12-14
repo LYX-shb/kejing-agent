@@ -1,0 +1,19 @@
+flowchart TD
+    requirements["需求澄清：grill-with-docs"] --> design["设计图：design-doc-mermaid"]
+    design --> implementation["AI实现当前模块"]
+    implementation --> checks{"测试与审查通过？"}
+    checks -->|"否"| diagnosis["复现、定位、修复：diagnosing-bugs"]
+    diagnosis --> checks
+    checks -->|"是"| walkthrough["按实现校正图，带读核心代码"]
+    walkthrough --> interview["面试追问与需求变化讨论"]
+    interview --> version["保存代码、测试、导读与版本"]
+    version --> nextModule["继续下一模块"]
+
+    classDef work fill:#E8F0FE,stroke:#355C9A,color:#172D4D
+    classDef decision fill:#FFF1CC,stroke:#966700,color:#453000
+    classDef failure fill:#FCE8E6,stroke:#AD3434,color:#5F1717
+    classDef learning fill:#E6F4EA,stroke:#337044,color:#173D22
+    class requirements,design,implementation,version,nextModule work
+    class checks decision
+    class diagnosis failure
+    class walkthrough,interview learning

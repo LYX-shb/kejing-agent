@@ -1,0 +1,23 @@
+flowchart TD
+    question["在同一界面提出问题"] --> scope["明确方案范围与所需输入"]
+    scope --> ready{"条件与访问范围明确？"}
+    ready -->|"否"| clarify["补问缺项或说明不可访问"]
+    ready -->|"是"| choose["按目标选择与组合工具"]
+    choose --> compare["专业比较：完整课程与差异"]
+    choose --> search["要求查询：检索适用原文"]
+    choose --> progress["修读核验：个人记录与规则"]
+    compare --> feedback["检查工具结果、证据与缺失项"]
+    search --> feedback
+    progress --> feedback
+    feedback --> again{"还需调用且预算允许？"}
+    again -->|"是"| choose
+    again -->|"否"| response["整理结果、出处或未完成原因"]
+    response --> saved["保存需留存的会话与核验依据"]
+    saved --> display["在同一界面展示最终结果"]
+
+    classDef action fill:#E8F0FE,stroke:#355C9A,color:#172D4D
+    classDef decision fill:#FFF1CC,stroke:#966700,color:#453000
+    classDef result fill:#E6F4EA,stroke:#337044,color:#173D22
+    class question,scope,choose,compare,search,progress,feedback action
+    class ready,again decision
+    class clarify,response,saved,display result

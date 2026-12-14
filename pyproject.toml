@@ -1,0 +1,42 @@
+[project]
+name = "kejing-agent"
+version = "0.3.1"
+description = "College program comparison and academic progress agent"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.13,<2",
+    "anyio>=4.8,<5",
+    "fastapi>=0.115,<1",
+    "psycopg[binary]>=3.2,<4",
+    "pydantic-settings>=2.6,<3",
+    "pwdlib[argon2]>=0.3,<1",
+    "sqlalchemy[asyncio]>=2.0,<2.1",
+    "uvicorn[standard]>=0.32,<1",
+    "pypdf>=5,<7",
+    "python-docx>=1.2,<2",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27,<1",
+    "pytest>=8,<10",
+    "ruff>=0.9,<1",
+]
+
+[tool.uv]
+package = false
+link-mode = "copy"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = [".agents", ".local"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --import-mode=importlib"
+markers = ["integration: uses a real dedicated PostgreSQL test database"]

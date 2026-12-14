@@ -1,0 +1,223 @@
+{
+  "module": "02-document-import",
+  "started": "2026-12-07",
+  "verified": "2026-12-14",
+  "status": "local_engineering_verified; real_curriculum_quality_pending",
+  "runtime": {
+    "python": "3.12.13",
+    "dependencies": {
+      "fastapi": "0.162.0",
+      "SQLAlchemy": "2.0.55",
+      "psycopg": "3.3.6",
+      "pypdf": "6.21.4",
+      "python-docx": "1.2.0",
+      "pytest": "9.1.1",
+      "ruff": "0.17.3"
+    }
+  },
+  "application_tests": {
+    "passed": 50,
+    "deselected": 44,
+    "warnings": 1,
+    "log": ".local/module02-20261214/application-tests.log"
+  },
+  "real_database_tests": {
+    "passed": 44,
+    "deselected": 50,
+    "warnings": 1,
+    "log": ".local/module02-integration-recheck-20261214.log"
+  },
+  "initial_final_run_20261207": {
+    "application": {
+      "passed": 50,
+      "deselected": 44,
+      "warnings": 1,
+      "log": ".local/module02-application-tests.log"
+    },
+    "integration": {
+      "passed": 44,
+      "deselected": 50,
+      "warnings": 1,
+      "log": ".local/module02-integration-tests.log"
+    }
+  },
+  "test_material": "synthetic fixtures only; no official curriculum or model quality evaluation",
+  "real_process_checks": [
+    "independent HTTP API upload, worker extraction and paginated preview",
+    "worker os._exit(19) after committed claim; lease expiration forced in isolated test DB; separate worker recovered",
+    "two workers compete for one task; one wins",
+    "stale claim cannot overwrite reclaimed result"
+  ],
+  "fault_smoke": {
+    "real_http_fault_verification": [
+      {
+        "phase": "before-stop",
+        "live": 200,
+        "ready": 200,
+        "ready_duration_ms": 45.48,
+        "reason": null
+      },
+      {
+        "phase": "database-stopped",
+        "live": 200,
+        "ready": 503,
+        "ready_duration_ms": 1973.14,
+        "reason": "database_timeout"
+      },
+      {
+        "phase": "after-restart",
+        "live": 200,
+        "ready": 200,
+        "ready_duration_ms": 48.92,
+        "reason": null
+      }
+    ],
+    "log_secret_check": "passed",
+    "database_restored": true,
+    "api_process_stopped": true
+  },
+  "database": {
+    "revision": "0003_imports",
+    "host": "127.0.0.1",
+    "port": 25432,
+    "test_isolation": "unique academic_agent_test_* DB, project cluster verified, invocation-owned test DB removed",
+    "upgrade_20261207": {
+      "before": {
+        "users": 0,
+        "auth_sessions": 0,
+        "conversations": 0,
+        "audit_events": 0
+      },
+      "after": {
+        "users": 0,
+        "auth_sessions": 0,
+        "conversations": 0,
+        "audit_events": 0
+      },
+      "preserved": true,
+      "revision": "0003_imports",
+      "new_tables": [
+        "import_jobs",
+        "import_receipts",
+        "import_results"
+      ]
+    }
+  },
+  "checks": {
+    "ruff": "passed",
+    "ruff_format": "75 files already formatted",
+    "uv_lock_check": "passed",
+    "uv_pip_check": "passed",
+    "powershell_syntax": "passed",
+    "local_markdown_links": {
+      "checked": 291,
+      "missing": 0
+    },
+    "core_line_references": 5,
+    "diagram_fences_synced": 3,
+    "tested_runtime_fingerprints": "all unchanged since verified tests"
+  },
+  "diagrams": {
+    "renderer": "Mermaid 12.2.0 + local headless Edge",
+    "validation_date": "2026-12-07",
+    "parse_and_render": "passed",
+    "visual_inspection": "completed in original implementation turn; state/health scaling corrected before final inspection",
+    "sources": [
+      "module-02-import-flow",
+      "module-02-import-state",
+      "module-02-import-data",
+      "module-00-health-sequence"
+    ]
+  },
+  "resolved_failures": [
+    {
+      "issue": "Local cluster 55432 could not bind; another desktop process owned that local port",
+      "resolution": "preserved existing cluster and ignored backups; updated local config/credentials/.env to loopback 25432"
+    },
+    {
+      "issue": "Worker audit fault-injection flush violated lease_state constraint",
+      "resolution": "clear lease fields before audit; full terminal state stays valid; rollback regression passed"
+    },
+    {
+      "issue": "Independent Windows HTTP test used default incompatible loop and stayed unready",
+      "resolution": "use existing project Selector loop factory; retain real HTTP readiness and assertions"
+    },
+    {
+      "issue": "Large pytest parameter ID exceeded Windows environment-variable limit",
+      "resolution": "short explicit IDs; retain original large input and size assertions"
+    }
+  ],
+  "deepseek_harness": {
+    "requested": true,
+    "cli_available": true,
+    "version": "0.2.1-rc.5",
+    "attempted_task": "read-only module2 document/path consistency review",
+    "exit_code": 1,
+    "error_code": "MISSING_CREDENTIAL",
+    "model_executed": false,
+    "review_result_produced": false,
+    "fallback": "review and evidence completed in this chat; no credentials read or copied",
+    "diagnostic_log": ".local/module02-deepseek-review.stderr.log"
+  },
+  "limits": [
+    "No official curriculum extraction acceptance",
+    "No OCR or guaranteed complex DOCX layout preservation",
+    "No UI, course-rule model, knowledge publication, RAG or Agent execution",
+    "No Docker build, remote CI, capacity/multi-host load evaluation",
+    "No OS-level memory sandbox, disk quota, orphan cleanup or backup/restore evaluation",
+    "Git author and authorized new remote missing; no commit, tag or push"
+  ],
+  "tested_runtime_sha256_convention": "SHA-256 with LF-normalized text; fingerprints describe the code tested on 2026-12-14",
+  "tested_runtime_sha256": {
+    "app/config.py": "893ae99380e73a8687a609e604809a427d060e4190cf2b1935346fd13939ef8d",
+    "app/database.py": "55251348ebb5f013d2e5bc62f57205a2da2c685b8325e148462513ae2ab5e154",
+    "app/health.py": "4c01e3452e6ba4399a1606cde7e400977e2f6dfd5d05d98eab22b43174096b17",
+    "app/main.py": "e4d39dd1e20ffa09235fb7161ccead575c86d2038975b983df8b68fc510e2a95",
+    "app/observability.py": "f425c5c190beaf17c77e80c480b70728609806cc0d6ac9f147a59ee96397381f",
+    "app/__init__.py": "a0be67c6b12f7e63f443c53de5a79d99c5cf48780f7c624a9d79e72866de8ca6",
+    "app/__main__.py": "d1ae377d82b150294ea7ed5d3153df3becb5d3b10c65b8a1d6b4828479f1a734",
+    "app/modules/__init__.py": "4e3a6d3854f5828955f52a1584e35b1028725752047aa839b63398ffb1f9c3ff",
+    "app/modules/conversations/models.py": "80c038953fa77492e9e99d849da69d58d203f87bdec23de4cbc668fbd5b13b15",
+    "app/modules/conversations/repository.py": "5e6de7589c9a2094cd9e16331aada3f3d9ee6b22312b0b67965ef5d1bdd41580",
+    "app/modules/conversations/router.py": "534602465a2ff3a3189902e251f6b6cd787a3a078743bd699ff4ff019c77e6aa",
+    "app/modules/conversations/schemas.py": "2d606265537eaf0847d6879b2701965332a528cc4291b264fc1c2ba874104b1a",
+    "app/modules/conversations/service.py": "4c53c01fe2593ea518ff14d766b0d38be31094592d6164726d99856cfe9d5806",
+    "app/modules/conversations/__init__.py": "35a095bb6fef7aaa882ce041df625fae8f4e10201b81ba15a88630459c07f6b6",
+    "app/modules/identity/dependencies.py": "fe5b8929ffea625f21b242b65d6ba73b0ad77fe0170b3ded969e2043f42932e0",
+    "app/modules/identity/models.py": "3de20e1c3a562b0394ea1c1c06e6c2092044f23ea0d643dbcf4bb85d4bf0bf06",
+    "app/modules/identity/provision.py": "28709f7c62f597a385713aba73bbf2e12a01a5e44bdebeb0d88107cb410f060d",
+    "app/modules/identity/repository.py": "a0338cf208168812baf1e32acc9ff874c7eb4f9428954d97c491ffed857ee861",
+    "app/modules/identity/router.py": "3a383c24697d28bd10f16eba3b3bb110f2040b94bf61e5875cda0a08fb82a5cd",
+    "app/modules/identity/schemas.py": "1d2b340a32b3df3360cc5c99f32df58740aba6f73a3ac82511ecb51328e3f05e",
+    "app/modules/identity/security.py": "fbb1827baf3ebeebe71910a6562b12a6910747d2fc0a6e78c4a7bad2b7ab1137",
+    "app/modules/identity/service.py": "f29533e3a9e35b9281e4eddf6bf83a39807137f8deaae97f95a82e457ce38685",
+    "app/modules/identity/__init__.py": "01bf0b238dab43cf1a8e8844562d73f7c721bd5ee7cf389c27913156297fc833",
+    "app/modules/imports/models.py": "9a26d9b7821b1f82ccc0baca6a0fa8af7b5bc1674905b52a80299de2062b9429",
+    "app/modules/imports/parser.py": "26b538033da42cc7572b07d59186c743c5461b6e4f1f9a5f9d771de1e1517225",
+    "app/modules/imports/router.py": "0433f052635c2b880bcce4f39980f209a3cad4c5518f61735de109c5104ccd07",
+    "app/modules/imports/schemas.py": "850b4005f911388bf4c9354a7e2d1c22de60a60cd532ab5bb542273354dd644e",
+    "app/modules/imports/service.py": "8f191abc8663d5e255b35b56883fb22e98cfa57c52be21e1eff65d9a105e6cc9",
+    "app/modules/imports/storage.py": "c906362f57fcbe98831c5aad55ccb1eaeb38bab9acbd56a97ba40b23fa8092a5",
+    "app/modules/imports/worker.py": "ceadf9a0382732db0c2713cb6dd13ffc11607f1f7d02e1d4e113b20c186d7afc",
+    "app/modules/imports/__init__.py": "24cdac6c05e94a2c429d52b3b07c66f886badbcfd51fffd257db4a41a2d47843",
+    "migrations/env.py": "7009f52717ee22fdeedce9b2d7c317f984ba2aea2a95ecc4502f514989fac1dc",
+    "migrations/versions/0001_baseline.py": "d12a54263f9feee03f5490190bb334c6628c2ea99dbd93c7ce9b69f8af1553e7",
+    "migrations/versions/0002_identity.py": "9b3d48a833556fe20dfa5bb5e95c6e3ea572f4316b8a05dcbcf737d5601f7f10",
+    "migrations/versions/0003_imports_document_import.py": "8d446dadb7adc4dc3abf5b133c4172cc5ef1231e3c37da787a86c1bfeb19523f",
+    "pyproject.toml": "d1c25d684b701e018b9a06e74b81fdeaf161c0fcf75db2bae9e05104bf057714",
+    "uv.lock": "b21de2e533321cc526dd529ce271fc607267e8500a86ce61c8b05c847ae333e0",
+    "tests/api/test_import_parser.py": "d58e10ffd361230510409529114bf6dfae8af0e18bee35e1064c63954c5d9cfe",
+    "tests/integration/test_imports.py": "dde9c984ed529894e381a94a7c533479ccb7655ace618e4d63a06d53ee3b3fb7",
+    "scripts/local_postgres.py": "7ade80459257d3e95b2114a6f423c4381db31de11d44ab12f744ee2f3c9a60af",
+    "scripts/check_environment.py": "96623ac3fcbdee723d33a965d57bd5c5b89fef93cef2de6771cee1b95661d998",
+    "scripts/dev.ps1": "f89b25d8901cba9e28461c32499ebdba35a9c9333c1152d6e5441d2111951d48"
+  },
+  "git_stage_audit": {
+    "state": "files saved locally and staged; no author identity or authorized new remote configured",
+    "commit_created": false,
+    "tag_created": false,
+    "remote_sync": false,
+    "secret_scan": "passed; no .env/.local/.venv or actual local database passwords staged",
+    "staged_files": 170
+  }
+}

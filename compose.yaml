@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:17.11
+    environment:
+      POSTGRES_DB: academic_agent
+      POSTGRES_USER: academic_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD for this development container}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academic_app -d academic_agent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  migrate:
+    build: .
+    image: academic-agent:local
+    command: ["/srv/app/.venv/bin/python", "-m", "alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: ${CONTAINER_DATABASE_URL:?Set a URL using host db and port 5432}
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    image: academic-agent:local
+    build: .
+    environment:
+      APP_ENV: development
+      DATABASE_URL: ${CONTAINER_DATABASE_URL:?Set a URL using host db and port 5432}
+      IMPORT_STORAGE_DIR: /srv/data/imports
+    volumes:
+      - import_sources:/srv/data/imports
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "/srv/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 3
+  worker:
+    image: academic-agent:local
+    build: .
+    command: ["/srv/app/.venv/bin/python", "-m", "app.modules.imports.worker"]
+    environment:
+      APP_ENV: development
+      DATABASE_URL: ${CONTAINER_DATABASE_URL:?Set a URL using host db and port 5432}
+      IMPORT_STORAGE_DIR: /srv/data/imports
+    volumes:
+      - import_sources:/srv/data/imports
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+volumes:
+  postgres_data:
+  import_sources:

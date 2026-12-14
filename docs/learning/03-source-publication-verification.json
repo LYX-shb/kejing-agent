@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-14",
+  "module": "03-part-1-source-text-publication",
+  "status": "local_engineering_verified_only",
+  "architecture": "modular API + independent persisted import worker; publication business module",
+  "application_tests": {
+    "command": ".venv/Scripts/python.exe -m pytest -q -m \"not integration\"",
+    "passed": 50,
+    "log": ".local/module03-20261214/application.log"
+  },
+  "real_postgresql_tests": {
+    "command": ".venv/Scripts/python.exe scripts/test_integration.py",
+    "passed": 59,
+    "new_publication_tests": 14,
+    "log": ".local/module03-20261214/integration.log",
+    "database": "owned disposable academic_agent_test_*",
+    "http": "in-process TestClient; no new external HTTP acceptance"
+  },
+  "migration": {
+    "revision": "0004_sources",
+    "before_counts": {
+      "users": 0,
+      "auth_sessions": 0,
+      "conversations": 0,
+      "audit_events": 0,
+      "import_jobs": 0,
+      "import_receipts": 0,
+      "import_results": 0
+    },
+    "after_counts": {
+      "users": 0,
+      "auth_sessions": 0,
+      "conversations": 0,
+      "audit_events": 0,
+      "import_jobs": 0,
+      "import_receipts": 0,
+      "import_results": 0
+    },
+    "migration_check": "passed",
+    "live": 200,
+    "ready": 200
+  },
+  "warning": "existing Starlette/httpx deprecation warning retained",
+  "interruption": "one test setup failed ConnectionTimeout while owned local PostgreSQL was stopped; cause unconfirmed; started existing cluster without deleting data then all 58 tests passed",
+  "deepseek": {
+    "model_executed": false,
+    "reason": "prior real CLI attempt MISSING_CREDENTIAL; no new model execution claimed"
+  },
+  "diagrams": {
+    "engine": "Mermaid 12.2.0 + headless Edge",
+    "parse_render_and_visual_inspection": true,
+    "names": [
+      "system-architecture",
+      "module-03-publication-flow",
+      "module-03-publication-data",
+      "module-00-health-sequence"
+    ]
+  },
+  "not_accepted": [
+    "official curriculum quality",
+    "course identity and graduation rules",
+    "OCR",
+    "RAG/index version publication",
+    "Agent",
+    "capacity",
+    "Docker",
+    "remote CI",
+    "public deployment"
+  ],
+  "git": {
+    "commit": false,
+    "tag": false,
+    "remote": false,
+    "reason": "author and remote target absent",
+    "staged_paths": 188,
+    "secret_and_private_path_check": "passed"
+  },
+  "tested_runtime_sha256_lf": {
+    "app/__init__.py": "a0be67c6b12f7e63f443c53de5a79d99c5cf48780f7c624a9d79e72866de8ca6",
+    "app/__main__.py": "d1ae377d82b150294ea7ed5d3153df3becb5d3b10c65b8a1d6b4828479f1a734",
+    "app/config.py": "893ae99380e73a8687a609e604809a427d060e4190cf2b1935346fd13939ef8d",
+    "app/database.py": "a745cb0f9000efab8cb7a27954399eacfd7b61bccb58265c309ee5912c3b8c63",
+    "app/health.py": "4c01e3452e6ba4399a1606cde7e400977e2f6dfd5d05d98eab22b43174096b17",
+    "app/main.py": "d23e9249723d1c214e3de0330c4b82e3fa09ecb17b062edbeec357315f86813e",
+    "app/modules/__init__.py": "4e3a6d3854f5828955f52a1584e35b1028725752047aa839b63398ffb1f9c3ff",
+    "app/modules/conversations/__init__.py": "35a095bb6fef7aaa882ce041df625fae8f4e10201b81ba15a88630459c07f6b6",
+    "app/modules/conversations/models.py": "80c038953fa77492e9e99d849da69d58d203f87bdec23de4cbc668fbd5b13b15",
+    "app/modules/conversations/repository.py": "5e6de7589c9a2094cd9e16331aada3f3d9ee6b22312b0b67965ef5d1bdd41580",
+    "app/modules/conversations/router.py": "534602465a2ff3a3189902e251f6b6cd787a3a078743bd699ff4ff019c77e6aa",
+    "app/modules/conversations/schemas.py": "2d606265537eaf0847d6879b2701965332a528cc4291b264fc1c2ba874104b1a",
+    "app/modules/conversations/service.py": "4c53c01fe2593ea518ff14d766b0d38be31094592d6164726d99856cfe9d5806",
+    "app/modules/identity/__init__.py": "01bf0b238dab43cf1a8e8844562d73f7c721bd5ee7cf389c27913156297fc833",
+    "app/modules/identity/dependencies.py": "fe5b8929ffea625f21b242b65d6ba73b0ad77fe0170b3ded969e2043f42932e0",
+    "app/modules/identity/models.py": "3de20e1c3a562b0394ea1c1c06e6c2092044f23ea0d643dbcf4bb85d4bf0bf06",
+    "app/modules/identity/provision.py": "28709f7c62f597a385713aba73bbf2e12a01a5e44bdebeb0d88107cb410f060d",
+    "app/modules/identity/repository.py": "a0338cf208168812baf1e32acc9ff874c7eb4f9428954d97c491ffed857ee861",
+    "app/modules/identity/router.py": "3a383c24697d28bd10f16eba3b3bb110f2040b94bf61e5875cda0a08fb82a5cd",
+    "app/modules/identity/schemas.py": "1d2b340a32b3df3360cc5c99f32df58740aba6f73a3ac82511ecb51328e3f05e",
+    "app/modules/identity/security.py": "fbb1827baf3ebeebe71910a6562b12a6910747d2fc0a6e78c4a7bad2b7ab1137",
+    "app/modules/identity/service.py": "f29533e3a9e35b9281e4eddf6bf83a39807137f8deaae97f95a82e457ce38685",
+    "app/modules/imports/__init__.py": "24cdac6c05e94a2c429d52b3b07c66f886badbcfd51fffd257db4a41a2d47843",
+    "app/modules/imports/models.py": "9a26d9b7821b1f82ccc0baca6a0fa8af7b5bc1674905b52a80299de2062b9429",
+    "app/modules/imports/parser.py": "26b538033da42cc7572b07d59186c743c5461b6e4f1f9a5f9d771de1e1517225",
+    "app/modules/imports/router.py": "0433f052635c2b880bcce4f39980f209a3cad4c5518f61735de109c5104ccd07",
+    "app/modules/imports/schemas.py": "850b4005f911388bf4c9354a7e2d1c22de60a60cd532ab5bb542273354dd644e",
+    "app/modules/imports/service.py": "8f191abc8663d5e255b35b56883fb22e98cfa57c52be21e1eff65d9a105e6cc9",
+    "app/modules/imports/storage.py": "c906362f57fcbe98831c5aad55ccb1eaeb38bab9acbd56a97ba40b23fa8092a5",
+    "app/modules/imports/worker.py": "ceadf9a0382732db0c2713cb6dd13ffc11607f1f7d02e1d4e113b20c186d7afc",
+    "app/modules/publications/__init__.py": "234ee4ad4e195d4858557ed6456876fc81ab2ac6a28bb48f543d23c82d0152f4",
+    "app/modules/publications/models.py": "4167e310dcc8deb3852b5adc7e429939d8a2f54adab7f02f438a220dce0edb5f",
+    "app/modules/publications/router.py": "3c54b09612b718a6ac154b88a881a8de15b78a1831af408048804c375fcca26d",
+    "app/modules/publications/schemas.py": "61065e85da836421801db9dce8e015fca3a86d7aea7466bd9178ca547ba9d2f3",
+    "app/modules/publications/service.py": "b50fb8d6a2a75a672f9b52e52a3d3327f7bcd0307303b8528167d532a8c9354e",
+    "app/observability.py": "f425c5c190beaf17c77e80c480b70728609806cc0d6ac9f147a59ee96397381f",
+    "migrations/env.py": "8acdfff2f02c7117d8338635f605a1f44843d605bd43ed5d9d54ed551d1e8495",
+    "migrations/versions/0001_baseline.py": "d12a54263f9feee03f5490190bb334c6628c2ea99dbd93c7ce9b69f8af1553e7",
+    "migrations/versions/0002_identity.py": "9b3d48a833556fe20dfa5bb5e95c6e3ea572f4316b8a05dcbcf737d5601f7f10",
+    "migrations/versions/0003_imports_document_import.py": "8d446dadb7adc4dc3abf5b133c4172cc5ef1231e3c37da787a86c1bfeb19523f",
+    "migrations/versions/0004_sources_source_publication.py": "1bfca7900d3d625b0dc4bf386d35aa74b6c4d1f3f069f33a5e6a98e9c39a6672",
+    "pyproject.toml": "501f0e1f7632c920bcfce0e679b2577b89297c14679beb2347ee4cbdfe236448",
+    "tests/integration/test_publications.py": "21d25ebbbc7054199c7c27dea038b133115549121d66e4d0b7e7e184b9e11866",
+    "uv.lock": "e539838b42e1e8f5e075d2fb75cf9f930229ca7412b6c5fd8cc2152187d553a9",
+    "tests/integration/test_imports.py": "7f08c7930028350c5f2bb383f5f70f2f040031e464d1a2c2dc12308d487b8dd8"
+  },
+  "document_check": {
+    "local_links": 333,
+    "missing": 0,
+    "core_locations": 5,
+    "new_mermaid_fences": 3
+  },
+  "regression_correction": {
+    "evidence": ".local/module03-20261214/integration-admission-mismatch.log",
+    "before": "57 passed, 1 failed: existing 3-upload idempotency test expected all 202 despite default 2-slot admission control",
+    "change": "isolate existing 3-request DB idempotency test with test-only 3 slots; add deterministic default-2 saturation/429/Retry-After/retry recovery test; production settings unchanged",
+    "after": "59 real PostgreSQL tests passed"
+  }
+}

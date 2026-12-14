@@ -1,0 +1,34 @@
+erDiagram
+    USERS ||--o{ IMPORT_JOBS : submits
+    USERS ||--o{ IMPORT_RECEIPTS : owns_key
+    IMPORT_JOBS ||--o{ IMPORT_RECEIPTS : reused_by
+    IMPORT_JOBS ||--o| IMPORT_RESULTS : produces
+    USERS {
+        uuid id PK
+        string role
+    }
+    IMPORT_JOBS {
+        uuid id PK
+        string fingerprint UK
+        string file_sha256
+        jsonb scope
+        uuid created_by FK
+        string status
+        int attempts
+        uuid lease_token
+        datetime lease_until
+        string error_code
+    }
+    IMPORT_RECEIPTS {
+        uuid id PK
+        uuid actor_id FK
+        string idempotency_key "unique together with actor_id"
+        string fingerprint
+        uuid job_id FK
+    }
+    IMPORT_RESULTS {
+        uuid job_id PK, FK
+        string parser_revision
+        jsonb units "text and source locators"
+        int character_count
+    }

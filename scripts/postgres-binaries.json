@@ -1,0 +1,9 @@
+{
+  "version": "17.11-5",
+  "platform": "windows-x64",
+  "source_page": "https://www.enterprisedb.com/download-postgresql-binaries",
+  "url": "https://get.enterprisedb.com/postgresql/postgresql-17.11-5-windows-x64-binaries.zip",
+  "filename": "postgresql-17.11-5-windows-x64-binaries.zip",
+  "sha256": "80379b2c04d51c30225532e0ae04509899141e9957ed096fe749d7fd9df8f82f",
+  "checksum_provenance": "Computed from the initial HTTPS vendor download; project reproducibility pin, not a separately published vendor checksum."
+}

@@ -1,0 +1,35 @@
+erDiagram
+    USERS ||--o{ AUTH_SESSIONS : holds
+    USERS ||--o{ CONVERSATIONS : owns
+    USERS o|--o{ AUDIT_EVENTS : acts
+    USERS {
+        uuid id PK
+        string username UK "lowercase check"
+        string password_hash "Argon2 digest"
+        string role "member or admin check"
+        boolean is_active
+        datetime created_at
+    }
+    AUTH_SESSIONS {
+        uuid id PK
+        uuid user_id FK
+        string token_hash UK "raw token is never stored"
+        datetime created_at
+        datetime expires_at
+        datetime revoked_at
+    }
+    CONVERSATIONS {
+        uuid id PK
+        uuid owner_id FK
+        string title "1..120, not blank check"
+        datetime created_at
+    }
+    AUDIT_EVENTS {
+        uuid id PK
+        uuid actor_id FK "nullable for anonymous events"
+        string action
+        string outcome
+        uuid resource_id "generic target identifier, no FK"
+        string request_id
+        datetime created_at
+    }

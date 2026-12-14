@@ -1,0 +1,22 @@
+flowchart TD
+    upload["管理员上传资料与来源"] --> task["校验并创建持久任务"]
+    task --> dispatch["投递队列，失败可补偿"]
+    dispatch --> build["Worker幂等解析与候选构建"]
+    build --> valid{"处理与核对通过？"}
+    valid -->|"否"| repair["记录失败或冲突，修正后重试"]
+    repair --> build
+    valid -->|"是"| candidate["完整候选：课程、规则与证据索引"]
+    candidate --> release["检查权限与并发，事务切换发布指针"]
+    release --> success{"发布成功？"}
+    success -->|"否"| keep["保留旧有效版本，记录错误"]
+    success -->|"是"| active["新请求固定到新发布版本"]
+    active -.->|"发现问题时"| rollback["审计回退发布指针"]
+
+    classDef action fill:#E8F0FE,stroke:#355C9A,color:#172D4D
+    classDef decision fill:#FFF1CC,stroke:#966700,color:#453000
+    classDef failure fill:#FCE8E6,stroke:#AD3434,color:#5F1717
+    classDef result fill:#E6F4EA,stroke:#337044,color:#173D22
+    class upload,task,dispatch,build,candidate,release action
+    class valid,success decision
+    class repair,keep failure
+    class active,rollback result

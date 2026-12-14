@@ -1,0 +1,39 @@
+sequenceDiagram
+    participant caller as 调用方
+    participant middleware as 请求中间件
+    participant health as health路由
+    participant pool as Database与连接池
+    participant pg as PostgreSQL
+
+    caller->>middleware: GET /health/live
+    middleware->>health: 设置请求ID并调用live
+    health-->>middleware: 200 status=alive，不查数据库
+    middleware-->>caller: 响应与X-Request-ID
+
+    caller->>middleware: GET /health/ready
+    middleware->>health: 设置请求ID并调用ready
+    Note over health,pg: asyncio超时预算默认2秒，覆盖等待连接、建连与SQL
+    health->>pool: await database.probe()
+    pool->>pg: 查询alembic_version
+    Note over pool,pg: 当前就绪要求0004_sources
+    Note over pool,pg: 0001_baseline仅为历史起点
+    alt 连接成功且版本符合
+        pg-->>pool: 版本符合
+        pool-->>health: 检查通过并归还连接
+        health-->>middleware: 200 status=ready
+    else 版本表缺失或版本不符
+        pool-->>health: SchemaNotReady
+        health-->>middleware: 503 schema_not_ready
+    else 连接或SQL错误
+        pool-->>health: SQLAlchemyError
+        health-->>middleware: 503 database_unavailable
+    else 超过预算
+        health->>pool: 取消探测并清理连接
+        health-->>middleware: 503 database_timeout
+    else 非预期代码异常
+        health-->>middleware: 异常向外传播
+        middleware->>middleware: 记录错误类型与位置
+        middleware->>middleware: 构造500 internal_error
+    end
+    middleware-->>caller: 安全JSON与同一X-Request-ID
+    middleware->>middleware: 记录耗时，重置请求上下文

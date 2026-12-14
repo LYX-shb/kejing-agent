@@ -1,0 +1,16 @@
+flowchart TD
+    A["管理员上传执行计划"] --> B{"识别到执行计划表头？"}
+    B -->|否| C["保留通用原文预览"]
+    B -->|是| D["按页排好标题和课程行"]
+    D -->|列错位或缺失| X["中止并核对原件"]
+    D -->|提取完成| E["保存原文，建立待审版本"]
+    E --> F{"摘要、专业和届别匹配？"}
+    F -->|否| X
+    F -->|是| G["分开读取学分要求和课程清单"]
+    G -->|列不明或章节不完整| X
+    G --> H["按章节核对，列出差异和页码"]
+    H --> I["管理员查看核对表，保留待审状态"]
+    classDef read fill:#e8f1ff,stroke:#245da8,color:#112b49
+    classDef stop fill:#fff0ed,stroke:#b95040,color:#582019
+    class A,B,D,E,F,G,H,I read
+    class C,X stop

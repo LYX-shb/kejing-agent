@@ -1,0 +1,32 @@
+# Local credentials and settings
+.env
+.env.*
+!.env.example
+
+# Python environments and generated files
+.venv/
+.local/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Runtime data and private uploads
+/data/
+/uploads/
+/chroma_db/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Editors and operating system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
