@@ -18,7 +18,10 @@
     "comparison_cases": 2,
     "unknown_and_clarification_cases": 5,
     "status": "pending",
-    "model_calls": 0
+    "model_calls": 0,
+    "exact_lookups": 1536,
+    "same_name_groups": 18,
+    "same_name_pair_cases": 45
   },
   "private_browser": {
     "records": "synthetic",
@@ -41,5 +44,17 @@
     "semantic retrieval",
     "public deployment",
     "official course equivalence and graduation"
-  ]
+  ],
+  "backup_restore": {
+    "run_at_utc": "2026-12-19T13:45:51.265923+00:00",
+    "restore_equal": true,
+    "source_blobs_verified": 10,
+    "schema_revision": "0007_chat",
+    "tables": 16
+  },
+  "keyword_lookup_smoke": {
+    "matched_at_5": 48,
+    "probes": 48,
+    "independent_quality_evaluation": false
+  }
 }

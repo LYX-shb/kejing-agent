@@ -85,9 +85,24 @@ async def verify() -> dict:
         )
 
     checks = 0
+    exact_lookups = 0
     for name, (minimum, general, professional, practical, count) in EXPECTED.items():
         p = plans[name]
         assert len(p.content.courses) == count
+        # These probes test consistency with the stored rows, not parser quality.
+        for entry in p.content.courses:
+            course = entry.course
+            for keyword in (course.code, f"《{course.name}》"):
+                ctx = context(name)
+                reply = await fixed_run(ctx, keyword + "多少学分？")
+                expected = f"{course.code}，{course.nature} {course.credits} 学分"
+                assert expected in reply["answer"], (name, keyword, expected)
+                assert any(
+                    ctx.evidence[i]["locator"] == course.locator
+                    and ctx.evidence[i]["source_release_id"] == str(p.content.release_id)
+                    for i in reply["citation_ids"]
+                ), (name, keyword, course.locator)
+                exact_lookups += 1
         for query, value in [
             ("毕业至少要多少学分？", minimum),
             ("通识教育要求多少学分？", general),
@@ -112,6 +127,8 @@ async def verify() -> dict:
         checks += 1
 
     pairs = 0
+    collisions = set()
+    collision_cases = 0
     for a, b in combinations(plans, 2):
         out = compare_plans([plans[a], plans[b]])
         assert (
@@ -125,7 +142,30 @@ async def verify() -> dict:
             {e.course.code for e in plans[a].content.courses}
             & {e.course.code for e in plans[b].content.courses}
         )
+        right = {}
+        for entry in plans[b].content.courses:
+            right.setdefault(entry.course.name, []).append(entry.course)
+        for entry in plans[a].content.courses:
+            first = entry.course
+            for second in right.get(first.name, []):
+                if first.code == second.code:
+                    continue
+                collisions.add(first.name)
+                ctx = context(a, b)
+                reply = await fixed_run(ctx, f"《{first.name}》有什么区别？")
+                assert first.name in out["same_name_different_codes"]
+                assert len(reply["citation_ids"]) == 2
+                for major, course in ((a, first), (b, second)):
+                    expected = f"{course.code}，{course.nature} {course.credits} 学分"
+                    assert expected in reply["answer"], (a, b, first.name)
+                    assert any(
+                        ctx.evidence[i]["rule_version_id"] == str(plans[major].version.id)
+                        and ctx.evidence[i]["locator"] == course.locator
+                        for i in reply["citation_ids"]
+                    )
+                collision_cases += 1
         pairs += 1
+    assert len(collisions) == 18 and collision_cases == 45
     two = ("计算机科学与技术", "信息与计算科学")
     ctx = context(*two)
     answer = await fixed_run(ctx, "两个专业的操作系统有什么区别？")
@@ -146,6 +186,9 @@ async def verify() -> dict:
         course_rows=sum(len(p.content.courses) for p in plans.values()),
         requirements=sum(len(p.content.rules) for p in plans.values()),
         pairs=pairs,
+        exact_lookups=exact_lookups,
+        same_name_groups=len(collisions),
+        same_name_pair_cases=collision_cases,
         single_plan_checks=checks,
         comparison_cases=2,
         unknown_and_clarification_cases=5,
