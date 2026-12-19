@@ -1,6 +1,6 @@
 # 使用课径：本机运行与功能验收
 
-更新于 2026-12-19。当前为 v0.5.0 无密钥交付版本。真实模型接入及公网环境按用户决定留到后续。
+更新于 2026-12-20。v0.6.0 同时支持真实模型和本机原文模式。默认不发起外部模型请求，公网运行环境仍未选定。
 
 ## 启动
 
@@ -19,7 +19,22 @@ powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 run
 
 本机合成演示账号保存在 .local/demo-accounts.json，自行打开文件查看，密码不放入文档、聊天或 Git。刷新页面后需要重新登录；令牌只在页面内存中。正式本地账号通过 python -m app.modules.identity.provision 用户名 --role admin 在交互终端创建。
 
-## 一条演示路线
+## 安全启用模型与复跑验收
+
+仅在后端进程中通过仓库外的凭据管理工具注入 LLM_BASE_URL、LLM_MODEL、LLM_API_KEY。地址使用支持工具调用的 HTTPS 接口根路径，客户端追加 /chat/completions。不要在项目 .env、前端变量、命令参数、工作流、截图或报告中保存真实凭据。中转账号与登录密码不参与 API 调用。
+
+用已注入配置的进程启动 python -m app。访问 /api/chat/status 只检查配置是否存在，真实连通性还要验证调用。启动后问“程序设计基础这门课多少学分？请给出课程号和原文依据。”，再选两个演示专业比较 000101。打开处理过程，查课应看到原文检索，比较应看到完整清单和逐行核对。模型版的提问、公开方案片段与适用历史可能发往模型服务。请使用合成资料，勿粘贴个人信息。选中待审方案时本机处理。
+
+~~~powershell
+# 只运行 9 道守卫题和 1 道故障注入，不访问外部模型
+.venv/Scripts/python.exe -X utf8 scripts/evaluate_agent.py
+# 仅在后端已配置且允许计费时执行。会发送 10 道合成题
+.venv/Scripts/python.exe -X utf8 scripts/evaluate_agent.py --live
+~~~
+
+真实调用的逐题结果写入被忽略的 .local/delivery/agent-evaluation.json。可选 --inspect 用于本机核对合成题回答，不将原文重定向到日志。评测脚本复用应用配置校验，需要有效的 DATABASE_URL 配置，但场景来自内存。复现实验使用 deepseek-v4.1-flash，LLM_TIMEOUT_SECONDS 为 25，AGENT_TIMEOUT_SECONDS 为 65，AGENT_TOKEN_BUDGET 为 16000。脚本失败以非零状态退出。CI 只跑无外部调用的检查。
+
+## 一条无密钥演示路线
 
 1. 访客选择“演示软件工程”，问“程序设计基础多少学分”，打开回答下的原文引用。页面标明原文证据模式，没有伪装模型润色回答。
 2. 再选“演示数据科学”，进入专业比较。共同课程号为 3 个；000101 在两方案中分别为 3、2 学分。切换共同课程、差异项和课程搜索，统计使用完整表。

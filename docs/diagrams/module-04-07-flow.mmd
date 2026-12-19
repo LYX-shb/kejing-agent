@@ -5,9 +5,9 @@ flowchart TD
     reserve -- 同键不同输入 --> conflict["409 冲突"]
     reserve -- 已存在 --> replay["返回原结果 / 处理中 / 失败"]
     reserve -- 新请求 --> release["复制固定上下文<br/>提交并释放数据库连接"]
-    release --> mode{"配置模型？"}
+    release --> mode{"配置模型且方案已审核？"}
     mode -- 否 --> fixed["原文证据模式<br/>确定性只读工具"]
-    mode -- 是 --> agent_flow["受限 LangGraph<br/>故障时回退证据模式"]
+    mode -- 是 --> agent_flow["范围检查与受限 LangGraph<br/>故障时回退证据模式"]
     fixed --> persist["问答成对、结果与审计<br/>同一事务保存"]
     agent_flow --> persist
     persist -- 成功 --> response["返回回答、出处、版本与工具轨迹"]

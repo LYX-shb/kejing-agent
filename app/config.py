@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     agent_timeout_seconds: float = Field(default=45, ge=5, le=180)
     agent_max_steps: int = Field(default=4, ge=1, le=8)
     agent_max_tools: int = Field(default=6, ge=1, le=12)
+    agent_token_budget: int = Field(default=16000, ge=1, le=200000)
     frontend_dir: Path = PROJECT_ROOT / "frontend" / "dist"
 
     @field_validator("llm_base_url")

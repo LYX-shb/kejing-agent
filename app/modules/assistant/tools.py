@@ -28,7 +28,7 @@ class ToolContext:
         search_schema["properties"]["rule_version_id"] = {"type": "string", "enum": allowed}
         comparison = CompareArgs.model_json_schema()
         comparison["properties"]["rule_version_ids"]["items"] = {"type": "string", "enum": allowed}
-        return [
+        tools = [
             dict(
                 type="function",
                 function=dict(
@@ -54,6 +54,12 @@ class ToolContext:
                 ),
             ),
         ]
+        return [
+            tool
+            for tool in tools
+            if (tool["function"]["name"] != "compare_programs" or len(allowed) >= 2)
+            and (tool["function"]["name"] != "check_study_progress" or self.study is not None)
+        ]
 
     async def execute(self, name: str, arguments: str) -> dict:
         started = time.perf_counter()
@@ -73,7 +79,7 @@ class ToolContext:
             else:
                 self.seen.add(fingerprint)
                 result = self._execute(name, value)
-        except (ValueError, ValidationError, TypeError):
+        except (ValueError, ValidationError, TypeError, RecursionError):
             pass
         self.traces.append(
             dict(
@@ -100,9 +106,10 @@ class ToolContext:
         if name == "compare_programs":
             args = CompareArgs.model_validate(value)
             keys = list(map(str, args.rule_version_ids))
-            if len(set(keys)) != len(keys) or not set(keys) <= set(self.plans):
+            if len(set(keys)) != len(keys) or set(keys) != set(self.plans):
                 return {"status": "error", "reason": "outside_pinned_scope"}
-            full = compare_plans([self.plans[k] for k in keys])
+            # Keep the UI's pinned order even when the model reverses its arguments.
+            full = compare_plans(list(self.plans.values()))
             self.artifacts["comparison"] = full
             for key in keys:
                 hits = search(self.sources[key], "最低毕业学分 通识教育 专业教育 实践教育", 1)
@@ -122,6 +129,10 @@ class ToolContext:
                     list(full["same_name_different_codes"].items())[:12]
                 ),
                 evidence_ids=list(self.evidence),
+                source_ids_by_version={
+                    k: [i for i, hit in self.evidence.items() if hit["rule_version_id"] == k]
+                    for k in keys
+                },
                 limitations=full["limitations"],
             )
         if name == "check_study_progress":
@@ -133,6 +144,8 @@ class ToolContext:
                 status="ok",
                 overall=self.study["overall"],
                 credited_unique_total=self.study["credited_unique_total"],
+                transcript_complete=self.study.get("transcript_complete", False),
+                record_issues=[d["reason"] for d in self.study.get("diagnostics", [])[:10]],
                 covered_rule_count=sum(r["state"] == "covered" for r in self.study["rules"]),
                 unknown_rule_count=sum(r["state"] == "unknown" for r in self.study["rules"]),
                 limitations=self.study["limitations"],

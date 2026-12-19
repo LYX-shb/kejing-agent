@@ -1,6 +1,6 @@
 # 总体设计配图
 
-2026-12-14 更新：界面、独立业务、LangGraph 编排代码、私有快照与对话已实现。模型路径只经替身验证，真实模型及语义向量仍待验收。实线为已实现连接，虚线明确后续验证或能力。下面两张统一任务流及完整索引发布仍为目标设计；本轮实际链路见[模块4～7](module-04-07-guide.md)。
+2026-12-20 更新。真实模型已在合成方案中完成工具调用。待审资料走本机路径，语义向量仍待实现。实线表示已实现，虚线表示规划。统一任务流和完整索引发布图保留设计稿，实际执行见[模块 6](module-06-live.svg)。
 
 [总体设计与实施计划](../design/system-design.md)
 
@@ -29,9 +29,10 @@ flowchart TB
     api --> assistant
     api --> baseline
     api --> publication
+    assistant -- "待审版本或故障" --> baseline
     assistant --> catalog
     assistant --> studies
-    assistant -. "适配已实现；真实调用待验收" .-> model["服务端模型 API"]
+    assistant -- "已审核版本 · 真实模型已用合成数据验证" --> model["服务端模型 API"]
     baseline --> catalog
     api --> queue["PostgreSQL 持久导入任务"]
     queue --> worker["独立 Worker<br/>有界子进程解析"]

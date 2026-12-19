@@ -1,6 +1,6 @@
 # 模块 4～7 实现配图
 
-2026-12-14。本页均为对照代码的实现记录，模型路径使用替身实测，真实提供商未验收。Mermaid 已解析渲染为 SVG/PNG 并检查；图不代替测试结果。
+2026-12-20 更新。真实模型使用固定合成资料验收，学校资料仍待审。Mermaid 已完成渲染。[模块 6 验收边界](../learning/06-controlled-agent.md)。
 
 ## 请求、幂等与写入边界
 
@@ -10,7 +10,11 @@
 
 ## 模型决策与工具限制
 
-![受限图执行](module-06-graph-flow.png)
+![受限图执行](module-06-live.png)
+
+[当前源码](module-06-live.mmd) · [当前 SVG](module-06-live.svg)
+
+历史编排图
 
 [源码](module-06-graph-flow.mmd) · [SVG](module-06-graph-flow.svg)
 

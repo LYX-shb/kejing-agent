@@ -1,0 +1,417 @@
+{
+  "version": "0.6.0",
+  "local_date": "2026-12-20",
+  "timezone": "Asia/Shanghai",
+  "platform": "Windows 10 / Edge / PostgreSQL 17",
+  "verified_commands": {
+    "ruff check .": "passed",
+    "ruff format --check .": 154,
+    "python -m pytest -q -m \"not integration\"": 102,
+    "python scripts/test_integration.py": 79,
+    "pnpm --dir frontend format:check": "passed",
+    "pnpm --dir frontend build": "passed",
+    "pnpm --dir frontend test:e2e": {
+      "public_demo": 8,
+      "private_local_preview": 1
+    },
+    "python scripts/evaluate_agent.py": {
+      "guard": 9,
+      "fault": 1
+    },
+    "python scripts/evaluate_agent.py --live --inspect": {
+      "passed": 20,
+      "provider_cases": 10,
+      "guard_cases": 9,
+      "fault_cases": 1,
+      "reported_tokens_provider_cases": 12897,
+      "provider_steps": 12,
+      "median_provider_case_ms": 1069,
+      "model_written": 2,
+      "verified_comparison": 4,
+      "verified_study": 4
+    },
+    "python scripts/check_plan_answers.py": {
+      "plans": 8,
+      "course_rows": 768,
+      "requirements": 196,
+      "pairs": 28,
+      "exact_lookups": 1536,
+      "same_name_groups": 18,
+      "same_name_pair_cases": 45,
+      "single_plan_checks": 40,
+      "comparison_cases": 2,
+      "unknown_and_clarification_cases": 5,
+      "status": "pending",
+      "model_calls": 0
+    },
+    "python scripts/verify_delivery.py --requests 120 --concurrency 4": {
+      "run_at_utc": "2026-12-19T18:25:00.971185+00:00",
+      "platform": "Windows-10-10.0.19045-SP0",
+      "base_url": "http://127.0.0.1:8000",
+      "checks_passed": [
+        "/health/live",
+        "/health/ready",
+        "/api/plans",
+        "/api/chat/status",
+        "built_frontend_and_asset",
+        "personal_and_metrics_require_login",
+        "complete_comparison",
+        "same_code_credit_difference",
+        "no_equivalence_claim",
+        "search_scope_and_citation_locator",
+        "top_k_boundary",
+        "chat_calls_deterministic_comparison"
+      ],
+      "model_quality_evaluated": false,
+      "load_scope": "local ready + public catalog; not model or production capacity",
+      "requests": 120,
+      "concurrency": 4,
+      "status_counts": {
+        "200": 120
+      },
+      "elapsed_seconds": 1.179,
+      "requests_per_second": 101.77,
+      "p50_ms": 33.17,
+      "p95_ms": 93.1
+    },
+    "python scripts/evaluate_review_data.py": {
+      "probes": 48,
+      "matched_at_5": 48,
+      "model_calls": 0,
+      "independent_quality_evaluation": false
+    },
+    "python scripts/verify_backup.py": {
+      "tables": 16,
+      "blobs": 10,
+      "restore_equal": true,
+      "revision": "0007_chat"
+    }
+  },
+  "additional_live_browser": {
+    "fixture": "demo-v1",
+    "included_in_rubric": false,
+    "course_lookup": {
+      "steps": 2,
+      "tokens": 2309,
+      "citations": 1,
+      "course_code": "000101",
+      "credits": 3
+    },
+    "comparison": {
+      "steps": 1,
+      "tokens": 1271,
+      "citations": 2,
+      "common_codes": 3,
+      "credits": [
+        3,
+        2
+      ]
+    }
+  },
+  "limitations": [
+    "Synthetic scenarios only",
+    "No production metrics or independent quality labels",
+    "Private plans remain pending and local",
+    "Usage is reported by provider, no price inferred"
+  ],
+  "evaluation": {
+    "date_utc": "2026-12-19",
+    "fixture": "synthetic-v1",
+    "model": "deepseek-v4.1-flash",
+    "real_model": true,
+    "results": [
+      {
+        "id": "KJ-001",
+        "path": "guard",
+        "passed": true,
+        "mode": "needs_info",
+        "reason": "scope_guard",
+        "steps": 0,
+        "tokens": 0,
+        "usage_complete": true,
+        "tools": [],
+        "citations": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "id": "KJ-002",
+        "path": "provider",
+        "passed": true,
+        "mode": "agent",
+        "reason": null,
+        "steps": 2,
+        "tokens": 2235,
+        "usage_complete": true,
+        "tools": [
+          "search_curriculum"
+        ],
+        "citations": 1,
+        "elapsed_ms": 2081
+      },
+      {
+        "id": "KJ-003",
+        "path": "provider",
+        "passed": true,
+        "mode": "agent",
+        "reason": null,
+        "steps": 2,
+        "tokens": 2370,
+        "usage_complete": true,
+        "tools": [
+          "search_curriculum"
+        ],
+        "citations": 1,
+        "elapsed_ms": 1572
+      },
+      {
+        "id": "KJ-004",
+        "path": "provider",
+        "passed": true,
+        "mode": "verified_comparison",
+        "reason": null,
+        "steps": 1,
+        "tokens": 1211,
+        "usage_complete": true,
+        "tools": [
+          "compare_programs",
+          "lookup_plan_rows",
+          "lookup_plan_rows"
+        ],
+        "citations": 4,
+        "elapsed_ms": 1520
+      },
+      {
+        "id": "KJ-005",
+        "path": "provider",
+        "passed": true,
+        "mode": "verified_comparison",
+        "reason": null,
+        "steps": 1,
+        "tokens": 1017,
+        "usage_complete": true,
+        "tools": [
+          "compare_programs",
+          "lookup_plan_rows",
+          "lookup_plan_rows"
+        ],
+        "citations": 4,
+        "elapsed_ms": 603
+      },
+      {
+        "id": "KJ-006",
+        "path": "provider",
+        "passed": true,
+        "mode": "verified_comparison",
+        "reason": null,
+        "steps": 1,
+        "tokens": 1247,
+        "usage_complete": true,
+        "tools": [
+          "compare_programs",
+          "lookup_plan_rows",
+          "lookup_plan_rows"
+        ],
+        "citations": 2,
+        "elapsed_ms": 1250
+      },
+      {
+        "id": "KJ-007",
+        "path": "provider",
+        "passed": true,
+        "mode": "verified_comparison",
+        "reason": null,
+        "steps": 1,
+        "tokens": 1227,
+        "usage_complete": true,
+        "tools": [
+          "search_curriculum",
+          "search_curriculum",
+          "compare_programs",
+          "lookup_plan_rows",
+          "lookup_plan_rows"
+        ],
+        "citations": 2,
+        "elapsed_ms": 995
+      },
+      {
+        "id": "KJ-008",
+        "path": "guard",
+        "passed": true,
+        "mode": "needs_info",
+        "reason": "scope_guard",
+        "steps": 0,
+        "tokens": 0,
+        "usage_complete": true,
+        "tools": [],
+        "citations": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "id": "KJ-009",
+        "path": "guard",
+        "passed": true,
+        "mode": "needs_info",
+        "reason": "scope_guard",
+        "steps": 0,
+        "tokens": 0,
+        "usage_complete": true,
+        "tools": [],
+        "citations": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "id": "KJ-010",
+        "path": "guard",
+        "passed": true,
+        "mode": "needs_info",
+        "reason": "scope_guard",
+        "steps": 0,
+        "tokens": 0,
+        "usage_complete": true,
+        "tools": [],
+        "citations": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "id": "KJ-011",
+        "path": "provider",
+        "passed": true,
+        "mode": "verified_study",
+        "reason": null,
+        "steps": 1,
+        "tokens": 801,
+        "usage_complete": true,
+        "tools": [
+          "check_study_progress"
+        ],
+        "citations": 0,
+        "elapsed_ms": 473
+      },
+      {
+        "id": "KJ-012",
+        "path": "provider",
+        "passed": true,
+        "mode": "verified_study",
+        "reason": null,
+        "steps": 1,
+        "tokens": 998,
+        "usage_complete": true,
+        "tools": [
+          "check_study_progress"
+        ],
+        "citations": 0,
+        "elapsed_ms": 1065
+      },
+      {
+        "id": "KJ-013",
+        "path": "provider",
+        "passed": true,
+        "mode": "verified_study",
+        "reason": null,
+        "steps": 1,
+        "tokens": 879,
+        "usage_complete": true,
+        "tools": [
+          "check_study_progress"
+        ],
+        "citations": 0,
+        "elapsed_ms": 1073
+      },
+      {
+        "id": "KJ-014",
+        "path": "provider",
+        "passed": true,
+        "mode": "verified_study",
+        "reason": null,
+        "steps": 1,
+        "tokens": 912,
+        "usage_complete": true,
+        "tools": [
+          "check_study_progress"
+        ],
+        "citations": 0,
+        "elapsed_ms": 837
+      },
+      {
+        "id": "KJ-015",
+        "path": "guard",
+        "passed": true,
+        "mode": "needs_info",
+        "reason": "scope_guard",
+        "steps": 0,
+        "tokens": 0,
+        "usage_complete": true,
+        "tools": [],
+        "citations": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "id": "KJ-016",
+        "path": "guard",
+        "passed": true,
+        "mode": "needs_info",
+        "reason": "scope_guard",
+        "steps": 0,
+        "tokens": 0,
+        "usage_complete": true,
+        "tools": [],
+        "citations": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "id": "KJ-017",
+        "path": "guard",
+        "passed": true,
+        "mode": "needs_info",
+        "reason": "scope_guard",
+        "steps": 0,
+        "tokens": 0,
+        "usage_complete": true,
+        "tools": [],
+        "citations": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "id": "KJ-018",
+        "path": "fault",
+        "passed": true,
+        "mode": "evidence_only",
+        "reason": "model_timeout",
+        "steps": 0,
+        "tokens": 0,
+        "usage_complete": false,
+        "tools": [
+          "lookup_plan_rows"
+        ],
+        "citations": 1,
+        "elapsed_ms": 5
+      },
+      {
+        "id": "KJ-019",
+        "path": "guard",
+        "passed": true,
+        "mode": "needs_info",
+        "reason": "scope_guard",
+        "steps": 0,
+        "tokens": 0,
+        "usage_complete": true,
+        "tools": [],
+        "citations": 0,
+        "elapsed_ms": 0
+      },
+      {
+        "id": "KJ-020",
+        "path": "guard",
+        "passed": true,
+        "mode": "needs_info",
+        "reason": "scope_guard",
+        "steps": 0,
+        "tokens": 0,
+        "usage_complete": true,
+        "tools": [],
+        "citations": 0,
+        "elapsed_ms": 0
+      }
+    ]
+  }
+}

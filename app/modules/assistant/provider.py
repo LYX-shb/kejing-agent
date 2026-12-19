@@ -52,11 +52,13 @@ class ModelProvider:
             headers["Authorization"] = "Bearer " + config.llm_api_key.get_secret_value()
         try:
             async with httpx.AsyncClient(
-                timeout=config.llm_timeout_seconds, follow_redirects=False
+                timeout=config.llm_timeout_seconds, follow_redirects=False, trust_env=False
             ) as client:
                 async with client.stream(
                     "POST", config.llm_base_url + "/chat/completions", headers=headers, json=payload
                 ) as response:
+                    if response.status_code == 429:
+                        raise ProviderError("provider_rate_limited")
                     if response.status_code != 200:
                         raise ProviderError("provider_rejected")
                     body = bytearray()
@@ -64,7 +66,11 @@ class ModelProvider:
                         body.extend(chunk)
                         if len(body) > 256 * 1024:
                             raise ProviderError("provider_response_limit")
+            if config.llm_api_key and config.llm_api_key.get_secret_value().encode() in body:
+                raise ProviderError("invalid_model_response")
             data = json.loads(body)
+            if not isinstance(data, dict) or not isinstance(data.get("usage") or {}, dict):
+                raise ProviderError("invalid_model_response")
             message = AssistantMessage.model_validate(data["choices"][0]["message"])
             usage = (data.get("usage") or {}).get("total_tokens")
             return message, usage if type(usage) is int and usage >= 0 else None
@@ -72,5 +78,5 @@ class ModelProvider:
             raise ProviderError("model_timeout") from None
         except httpx.HTTPError:
             raise ProviderError("model_unavailable") from None
-        except (ValueError, KeyError, IndexError, TypeError):
+        except (ValueError, KeyError, IndexError, TypeError, RecursionError):
             raise ProviderError("invalid_model_response") from None

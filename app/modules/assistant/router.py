@@ -23,6 +23,7 @@ async def status(request: Request) -> dict:
         mode="agent" if settings.llm_available else "evidence_only",
         max_steps=settings.agent_max_steps,
         max_tools=settings.agent_max_tools,
+        token_budget=settings.agent_token_budget,
     )
 
 

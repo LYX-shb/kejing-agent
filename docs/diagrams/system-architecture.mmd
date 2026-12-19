@@ -14,9 +14,10 @@ flowchart TB
     api --> assistant
     api --> baseline
     api --> publication
+    assistant -- "待审版本或故障" --> baseline
     assistant --> catalog
     assistant --> studies
-    assistant -. "适配已实现；真实调用待验收" .-> model["服务端模型 API"]
+    assistant -- "已审核版本 · 真实模型已用合成数据验证" --> model["服务端模型 API"]
     baseline --> catalog
     api --> queue["PostgreSQL 持久导入任务"]
     queue --> worker["独立 Worker<br/>有界子进程解析"]

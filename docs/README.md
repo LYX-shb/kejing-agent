@@ -1,15 +1,16 @@
 # 课径项目导航：要找什么，从这里进
 
-更新于 2026-12-19。v0.5.0 增加课程原文核对、培养要求对照、个人缺项和历史版本回看。真实 8 个版本仍待审，模型效果与完整毕业规则待验证。
+更新于 2026-12-20。v0.6.0 已完成真实模型工具调用、回退和基础评测。学校 8 份方案仍待审，仅在本机验证。
 
 ## 常用位置
 
 | 我想找什么 | 打开哪里 |
 | --- | --- |
 | 核对课程、比较培养要求与个人缺项 | [验收目标](modules/05-plan-facts.md)、[代码导读与面试](learning/05-plan-facts.md)、[结果](learning/05-plan-facts-verification.json)、[只读检查](../scripts/check_plan_answers.py)、[流程图](diagrams/module-05-facts.svg) |
-| 直接打开界面、演示与部署 | [运行步骤](guides/running-kejing.md)、[部署恢复](guides/deployment.md)、[交付报告](learning/07-delivery.md)、[证据](learning/07-delivery-verification.json) |
+| 直接打开界面、演示与部署 | [运行步骤](guides/running-kejing.md)、[部署恢复](guides/deployment.md)、[初版交付](learning/07-delivery.md)、[本轮证据](learning/06-controlled-agent-verification.json) |
 | 查询、比较、个人核验与 Agent 核心代码 | [模块4](learning/04-evidence-query.md)、[模块5](learning/05-business-tools.md)、[模块6](learning/06-controlled-agent.md)、[本轮图](diagrams/module-04-07-guide.md) |
-| 真实模型后续怎样验收、简历怎样写 | [验收题](evaluation/model-acceptance.json)、[展示边界](guides/resume-evidence.md) |
+| 查 v0.6.0 模型验收与简历证据 | [任务书](modules/06-controlled-agent.md)、[导读](learning/06-controlled-agent.md)、[逐题结果](learning/06-controlled-agent-verification.json)、[原题](evaluation/model-acceptance.json)、[脚本](../scripts/evaluate_agent.py)、[模型流程](diagrams/module-06-live.svg)、[简历边界](guides/resume-evidence.md) |
+| 排查模型回答或回退 | [执行图](../app/modules/assistant/graph.py)、[范围与引用](../app/modules/assistant/guardrails.py)、[工具](../app/modules/assistant/tools.py)、[回归测试](../tests/api/test_live_agent.py) |
 | 真实培养方案放在哪里、怎样核对课程表 | [归档位置与验证](learning/03-plan-review.md)、[PDF 版式](../app/modules/imports/plan_pdf.py)、[课程核对](../app/modules/publications/plan_review.py)、[回归](../tests/api/test_plan_review.py) |
 | 当前规则版本保存与启用 | [任务](modules/03-rule-versions.md)、[导读与操作](learning/03-rule-versions.md)、[证据](learning/03-rule-versions-verification.json)、[服务代码](../app/modules/publications/rule_service.py) |
 | 课程规则草稿与待确认项 | [任务](modules/03-plan-rules.md)、[导读](learning/03-plan-rules.md)、[证据](learning/03-plan-rules-verification.json)、[规则代码](../app/modules/publications/rules.py) |

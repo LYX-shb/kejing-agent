@@ -84,11 +84,15 @@ def study_answer(study: dict) -> str:
             lines.append(f"{label}的要求有 {len(names)} 项，包括" + "、".join(names[:4]) + "。")
     if not study.get("transcript_complete"):
         lines.append("你没有声明记录完整，未提供的课程仍需核实。")
+    for reason in dict.fromkeys(d["reason"] for d in study.get("diagnostics", [])):
+        lines.append(reason + "。")
     lines.append("核验只覆盖已建模的要求，不能据此认定毕业。")
     return "\n".join(lines)
 
 
-async def explain(ctx: ToolContext, question: str) -> dict | None:
+async def explain(
+    ctx: ToolContext, question: str, *, verified_comparison: bool = False
+) -> dict | None:
     keys = list(ctx.plans)
     if not keys:
         return _result("请选择专业、入学年级和对应方案版本。", [], clarify=True)
@@ -103,7 +107,7 @@ async def explain(ctx: ToolContext, question: str) -> dict | None:
             )
         return _result(study_answer(ctx.study), [])
 
-    if UNKNOWN.search(question):
+    if UNKNOWN.search(question) and not verified_comparison:
         if re.search("就业率|薪资|录取|排名|保研", question):
             return _result(
                 "执行计划没有提供这些统计或政策，无法确认。请另查该届招生、就业或推免资料。", []
@@ -111,7 +115,7 @@ async def explain(ctx: ToolContext, question: str) -> dict | None:
         return _result(
             "仅凭执行计划无法确认。教材、考试和学分互认需另查教学大纲、考试安排或学校认定文件。", []
         )
-    compare = bool(COMPARE.search(question))
+    compare = verified_comparison or bool(COMPARE.search(question))
     if compare and len(keys) < 2:
         return _result("请再选择一个方案，才能比较专业之间的课程和培养要求。", [], clarify=True)
     codes = set(re.findall(r"(?<!\d)\d{6}(?!\d)", question))
@@ -143,13 +147,15 @@ async def explain(ctx: ToolContext, question: str) -> dict | None:
         )
     lines = []
     if compare:
-        await ctx.execute("compare_programs", json.dumps({"rule_version_ids": keys}))
+        if not verified_comparison:
+            await ctx.execute("compare_programs", json.dumps({"rule_version_ids": keys}))
         summary = ctx.artifacts["comparison"]
         count = len(summary["common_codes"])
         lines.append(f"完整清单中有 {count} 个共同课程号。同名或同号都不能直接认定为学分互认。")
         # Replace generic search snippets with exact rows for this answer.
         ctx.evidence.clear()
         ctx.traces[-1]["result"].pop("evidence_ids", None)
+        ctx.traces[-1]["result"].pop("source_ids_by_version", None)
     for key, plan in ctx.plans.items():
         started = time.perf_counter()
         pages = _pages(ctx.sources[key].units)
@@ -212,7 +218,7 @@ async def explain(ctx: ToolContext, question: str) -> dict | None:
             facts.append("专业核心课包括" + "、".join(titles) + "。")
             if compare:
                 unique = [
-                    c["name"]
+                    f"{c['name']}（{c['code']}）"
                     for c in summary["plans"][keys.index(key)]["core_courses"]
                     if c["only_core_here"] and c["name"] in titles
                 ]
@@ -237,6 +243,8 @@ async def explain(ctx: ToolContext, question: str) -> dict | None:
                 result={"verified_rows": len(evidence)},
             )
         )
-    if compare and "为什么" in question:
+    if compare and re.search("为什么|为何", question):
         lines.append("执行计划只能说明安排的差异，无法确认学校这样设置的原因。")
+    if verified_comparison and re.search("互认|抵扣|替代", question):
+        lines.append("没有学校的认定文件，无法确认是否互认。")
     return _result("\n".join(lines), list(ctx.evidence))

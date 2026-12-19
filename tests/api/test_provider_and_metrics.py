@@ -18,10 +18,23 @@ from tests.api.test_assistant import ScriptedProvider, context, settings
         ("large", "provider_response_limit"),
         ("timeout", "model_timeout"),
         ("redirect", "provider_rejected"),
+        ("limit", "provider_rate_limited"),
+        ("echo", "invalid_model_response"),
+        ("malformed_usage", "invalid_model_response"),
     ],
 )
 def test_provider_bounds_and_safe_failures(kind, expected):
     def respond(request):
+        if kind == "limit":
+            return httpx.Response(429)
+        if kind == "echo":
+            return httpx.Response(
+                200, json={"choices": [{"message": {"content": request.headers["Authorization"]}}]}
+            )
+        if kind == "malformed_usage":
+            return httpx.Response(
+                200, json={"choices": [{"message": {"content": "ok"}}], "usage": "bad"}
+            )
         if kind == "timeout":
             raise httpx.ReadTimeout("sensitive request body")
         if kind == "reject":

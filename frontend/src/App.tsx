@@ -31,6 +31,17 @@ const toolNames: Record<string, string> = {
   compare_programs: "比较完整课程",
   check_study_progress: "核对修读记录",
 };
+function answerSource(a: Answer) {
+  if (a.mode === "agent") return "工具增强回答";
+  if (a.mode === "verified_comparison") return "模型选工具 · 全表核对";
+  if (a.mode === "verified_study") return "模型选工具 · 本人快照核对";
+  if (a.stop_reason === "local_preview") return "待审资料 · 仅本机核对";
+  if (a.stop_reason === "scope_guard") return "服务端检查 · 未调用模型";
+  if (a.mode === "needs_info") return "需要补充信息";
+  if (a.stop_reason && a.stop_reason !== "model_not_configured")
+    return "模型未完成 · 已回退到本机证据";
+  return "依据原文与规则工具";
+}
 function errorText(error: unknown) {
   return error instanceof Error ? error.message : "操作未完成，请稍后重试。";
 }
@@ -545,13 +556,7 @@ export function App() {
                       <div className="answer-heading">
                         <span className="mini-mark">课</span>
                         <strong>课径</strong>
-                        <span className="muted small">
-                          {a.mode === "agent"
-                            ? "工具增强回答"
-                            : a.mode === "needs_info"
-                              ? "需要补充信息"
-                              : "依据原文与规则工具"}
-                        </span>
+                        <span className="muted small">{answerSource(a)}</span>
                       </div>
                       {a.preview && (
                         <p className="notice">
@@ -700,7 +705,10 @@ export function App() {
                   </button>
                 </div>
                 <p className="composer-note">
-                  依据已提供的培养方案与记录核对。未知条件会保留，不代替学校认定。
+                  {modelReady &&
+                  !currentPlans.some((p) => p.review_status !== "approved")
+                    ? "提问和相关上下文可能发送至模型服务，请勿输入密码、学号或成绩明细。"
+                    : "依据已提供的培养方案与记录核对。未知条件会保留，不代替学校认定。"}
                 </p>
               </form>
             </main>
