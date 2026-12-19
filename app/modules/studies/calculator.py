@@ -17,6 +17,7 @@ def calculate(plan: RulesView, data: StudyInput) -> dict:
     for code, values in records.items():
         candidates = by_code.get(code, [])
         if len(candidates) != 1:
+            uncertain.update(entry.id for entry in candidates)
             diagnostics.append(dict(code=code, reason="课程号不在方案中或存在多条定义，无法认定"))
             continue
         entry = candidates[0]
@@ -75,7 +76,39 @@ def calculate(plan: RulesView, data: StudyInput) -> dict:
                 state = "not_covered"
         if reasons or plan.blocking_issues:
             state = "unknown"
+        # A credit threshold does not make every remaining elective compulsory.
+        gap = None
+        outstanding = []
+        if (
+            state in {"covered", "not_covered"}
+            and rule.required_credits is not None
+            and not rule.child_ids
+        ):
+            if state == "covered":
+                gap = "0"
+            elif data.transcript_complete and not uncertain.intersection(missing):
+                gap = str(max(Decimal(0), rule.required_credits - credited))
+        if rule.kind == "all_courses" and not reasons and not plan.blocking_issues:
+            for identifier in missing:
+                c = course_map[identifier]
+                known = identifier in failures or (
+                    data.transcript_complete and identifier not in uncertain
+                )
+                outstanding.append(
+                    dict(
+                        code=c.code,
+                        name=c.name,
+                        credits=str(c.credits),
+                        academic_year=c.academic_year,
+                        semester=c.semester,
+                        locator=c.locator,
+                        status="not_covered" if known else "unknown",
+                    )
+                )
         results[rule.id] = dict(
+            kind=rule.kind,
+            gap_credits=gap,
+            outstanding_courses=outstanding,
             rule_id=rule.id,
             path=rule.path,
             locator=rule.locator,
@@ -91,6 +124,7 @@ def calculate(plan: RulesView, data: StudyInput) -> dict:
         rule_version_id=str(data.rule_version_id),
         source_release_id=str(plan.release_id),
         source_manifest_sha256=plan.manifest_sha256,
+        scope=plan.scope.model_dump(),
         overall="unknown",
         official_graduation_decision=False,
         covered_course_ids=sorted(passed),

@@ -55,17 +55,22 @@ def fallback(context: ToolContext, reason: str) -> dict:
 
 
 async def fixed_run(context: ToolContext, question: str) -> dict:
-    keys = list(context.plans)
-    if context.study and any(t in question for t in ["修读", "进度", "学分", "毕业"]):
-        await context.execute("check_study_progress", "{}")
-    if len(keys) >= 2 and any(t in question for t in ["对比", "比较", "区别", "差异"]):
-        await context.execute("compare_programs", json.dumps({"rule_version_ids": keys}))
-    elif keys:
-        for key in keys:
-            await context.execute(
-                "search_curriculum",
-                json.dumps({"rule_version_id": key, "query": question[:500], "top_k": 4}),
-            )
+    from app.modules.assistant.plan_answers import explain
+
+    result = await explain(context, question)
+    if result is not None:
+        return result
+    # Interleave citations so a fourth plan cannot be crowded out by earlier hits.
+    batches = []
+    for key in context.plans:
+        observation = await context.execute(
+            "search_curriculum",
+            json.dumps({"rule_version_id": key, "query": question[:500], "top_k": 4}),
+        )
+        batches.append(observation.get("evidence", []))
+    context.evidence = {
+        hit["id"]: hit for rank in range(4) for batch in batches for hit in batch[rank : rank + 1]
+    }
     return {**fallback(context, "model_not_configured"), "usage_tokens": 0, "model_steps": 0}
 
 

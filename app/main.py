@@ -52,7 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="课径 Kejing Agent API",
-        version="0.4.0",
+        version="0.5.0",
         lifespan=lifespan,
         debug=False,
         docs_url="/docs" if settings.app_env != "production" else None,

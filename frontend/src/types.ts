@@ -25,7 +25,7 @@ export type Citation = {
   rule_version_id: string;
   source_release_id: string;
   source_manifest_sha256: string;
-  score: number;
+  score: number | null;
 };
 export type Course = {
   rule_version_id: string;
@@ -35,6 +35,8 @@ export type Course = {
   credits: string;
   nature: string;
   category: string;
+  academic_year?: string;
+  semester?: number;
   path: string[];
   locator: string;
 };
@@ -44,6 +46,23 @@ export type Comparison = {
     scope: Scope;
     minimum_credits: string;
     course_rows: number;
+    review_status?: string;
+    requirements?: {
+      path: string[];
+      locator: string;
+      required_credits: string | null;
+      pending: string[];
+      evidence: string;
+      notes: string[];
+    }[];
+    core_courses?: {
+      name: string;
+      code: string;
+      locator: string;
+      credits: string;
+      only_core_here: boolean;
+    }[];
+    blocking_issues?: string[];
   }[];
   common_codes: string[];
   all_courses: Record<string, Course[]>;
@@ -53,6 +72,7 @@ export type Comparison = {
 };
 export type StudyResult = {
   rule_version_id: string;
+  scope?: Scope;
   credited_unique_total: string;
   overall: string;
   input_rows: number;
@@ -61,6 +81,16 @@ export type StudyResult = {
   diagnostics: { code: string; reason: string }[];
   rules: {
     rule_id: string;
+    gap_credits?: string | null;
+    outstanding_courses?: {
+      code: string;
+      name: string;
+      credits: string;
+      locator: string;
+      status: string;
+      academic_year: string;
+      semester: number;
+    }[];
     path: string[];
     locator: string;
     state: string;
@@ -76,6 +106,8 @@ export type Answer = {
   mode: string;
   stop_reason: string | null;
   conversation_id?: string;
+  study_snapshot_id?: string | null;
+  pinned_versions?: { rule_version_id: string; scope?: Scope }[];
   citations: Citation[];
   citation_ids: string[];
   tool_trace: {

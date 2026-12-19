@@ -160,3 +160,74 @@ def test_simultaneous_same_key_starts_only_one_execution(publications, monkeypat
     assert len({r.json()["run_id"] for r in replies}) == 1
     replay = p["client"].post("/api/chat", headers=headers, json=data).json()
     assert replay["status"] == "completed"
+
+
+def test_changed_plan_history_is_excluded_before_model_call(publications, monkeypatch):
+    from app.modules.assistant import service
+
+    p = publications
+    a = live_plan(p)
+    b = live_plan(p, major="合成第二专业")
+    original = service.run_agent
+    histories = []
+
+    async def capture(settings, provider, context, question, history):
+        histories.append(history)
+        return await original(settings, provider, context, question, history)
+
+    monkeypatch.setattr(service, "run_agent", capture)
+    conversation = None
+    for row, question in [
+        (a, "第一专业毕业学分"),
+        (a, "这个专业的核心课"),
+        (b, "第二专业毕业学分"),
+    ]:
+        res = p["client"].post(
+            "/api/chat",
+            headers={**auth(p, "member"), "Idempotency-Key": uuid4().hex},
+            json={
+                "question": question,
+                "rule_version_ids": [row["id"]],
+                "conversation_id": conversation,
+            },
+        )
+        assert res.status_code == 200
+        conversation = res.json()["response"]["conversation_id"]
+    assert len(histories[1]) == 2 and histories[1][0]["content"] == "第一专业毕业学分"
+    assert histories[2] == []
+
+
+def test_study_chat_requires_one_matching_version_and_owner(publications):
+    p = publications
+    a = live_plan(p)
+    b = live_plan(p, major="合成第二专业")
+    saved = p["client"].post(
+        "/api/studies",
+        headers={**auth(p, "member"), "Idempotency-Key": uuid4().hex},
+        json={
+            "rule_version_id": a["id"],
+            "records": [{"course_code": "000001", "status": "passed"}],
+        },
+    )
+    assert saved.status_code == 201
+    snapshot = saved.json()["id"]
+
+    def ask(headers, versions):
+        return p["client"].post(
+            "/api/chat",
+            headers={**headers, "Idempotency-Key": uuid4().hex},
+            json={
+                "question": "我的修读进度",
+                "rule_version_ids": versions,
+                "study_snapshot_id": snapshot,
+            },
+        )
+
+    assert ask(auth(p), [a["id"]]).status_code == 404
+    member = auth(p, "member")
+    assert ask(member, [b["id"]]).status_code == 409
+    assert ask(member, [a["id"], b["id"]]).status_code == 409
+    reply = ask(member, []).json()["response"]
+    assert reply["study_snapshot_id"] == snapshot
+    assert [v["rule_version_id"] for v in reply["pinned_versions"]] == [a["id"]]
+    assert "已明确通过 1 学分" in reply["answer"]

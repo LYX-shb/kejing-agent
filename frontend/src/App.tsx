@@ -5,7 +5,15 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
-import type { Answer, Api, Citation, Plan, Run, User } from "./types";
+import type {
+  Answer,
+  Api,
+  Citation,
+  Comparison,
+  Plan,
+  Run,
+  User,
+} from "./types";
 import { CompareView, StudyView } from "./WorkspaceViews";
 import { AdminView } from "./AdminView";
 
@@ -18,6 +26,7 @@ const titles: Record<Tab, string> = {
   admin: "资料管理",
 };
 const toolNames: Record<string, string> = {
+  lookup_plan_rows: "核对原文行",
   search_curriculum: "查找原文",
   compare_programs: "比较完整课程",
   check_study_progress: "核对修读记录",
@@ -30,6 +39,9 @@ export function App() {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [tab, setTab] = useState<Tab>("chat");
+  const [frozen, setFrozen] = useState<Comparison | null>(null);
+  const historyRequest = useRef(0);
+  const catalogRequest = useRef(0);
   const [preview, setPreview] = useState(false);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -78,6 +90,11 @@ export function App() {
           setUser(null);
           setPreview(false);
           setAnswers([]);
+          setCitation(null);
+          setFrozen(null);
+          setSelected([]);
+          setPlans([]);
+          setQuestion("");
           setHistory([]);
           setConversation(null);
           setStudyId(null);
@@ -110,9 +127,11 @@ export function App() {
 
   const refreshPlans = useCallback(async () => {
     try {
+      const serial = ++catalogRequest.current;
       const rows = await api<Plan[]>(
         "/api/plans" + (effectivePreview ? "?preview=true" : ""),
       );
+      if (serial !== catalogRequest.current) return;
       setPlans(rows);
       setSelected((old) => {
         const keep = old.filter((id) =>
@@ -158,6 +177,8 @@ export function App() {
     .map((id) => plans.find((p) => p.rule_version_id === id))
     .filter((p): p is Plan => !!p);
   const newConversation = () => {
+    historyRequest.current++;
+    setFrozen(null);
     setConversation(null);
     setAnswers([]);
     setCitation(null);
@@ -169,11 +190,25 @@ export function App() {
   const loadConversation = async (id: string) => {
     if (busy) return;
     try {
+      const serial = ++historyRequest.current;
       const runs = await api<Run[]>("/api/chat/conversations/" + id);
-      setAnswers(
-        runs.flatMap((r) =>
-          r.response && "answer" in r.response ? [r.response] : [],
-        ),
+      if (serial !== historyRequest.current) return;
+      const turns = runs.flatMap((r) =>
+        r.response && "answer" in r.response ? [r.response] : [],
+      );
+      const last = turns.at(-1);
+      const ids = last?.pinned_versions?.map((p) => p.rule_version_id) ?? [];
+      const accessible =
+        ids.length > 0 &&
+        ids.every((id) => plans.some((p) => p.rule_version_id === id));
+      setAnswers(turns);
+      setQuestion("");
+      setFrozen(null);
+      retry.current = null;
+      setStudyId(accessible ? (last?.study_snapshot_id ?? null) : null);
+      setSelected(accessible ? ids : []);
+      setError(
+        accessible ? "" : "历史方案不在当前可选范围，继续前请重新选择方案。",
       );
       setConversation(id);
       setCitation(null);
@@ -189,6 +224,7 @@ export function App() {
       setError("先选择要查询的专业与方案版本。");
       return;
     }
+    historyRequest.current++;
     const body = JSON.stringify({
       question: text.trim(),
       rule_version_ids: selected,
@@ -238,6 +274,8 @@ export function App() {
     authGeneration.current++;
     setToken(null);
     setUser(null);
+    setSelected([]);
+    setPlans([]);
     setPreview(false);
     setStudyId(null);
     setHistory([]);
@@ -267,7 +305,10 @@ export function App() {
             <button
               key={key}
               aria-current={tab === key ? "page" : undefined}
-              onClick={() => setTab(key)}
+              onClick={() => {
+                setFrozen(null);
+                setTab(key);
+              }}
             >
               <span aria-hidden="true">
                 {key === "chat" ? "◌" : key === "compare" ? "⇄" : "✓"}
@@ -396,7 +437,13 @@ export function App() {
         )}
         <div className="mobile-nav">
           {(["chat", "compare", "study"] as Tab[]).map((key) => (
-            <button key={key} onClick={() => setTab(key)}>
+            <button
+              key={key}
+              onClick={() => {
+                setFrozen(null);
+                setTab(key);
+              }}
+            >
               {titles[key]}
             </button>
           ))}
@@ -462,7 +509,12 @@ export function App() {
                         </span>
                         <span aria-hidden="true">↗</span>
                       </button>
-                      <button onClick={() => setTab("compare")}>
+                      <button
+                        onClick={() => {
+                          setFrozen(null);
+                          setTab("compare");
+                        }}
+                      >
                         <span className="starter-icon">比</span>
                         <span>
                           <strong>比较交叉专业</strong>
@@ -501,6 +553,11 @@ export function App() {
                               : "依据原文与规则工具"}
                         </span>
                       </div>
+                      {a.preview && (
+                        <p className="notice">
+                          管理员预览 · 本轮可能包含待审方案
+                        </p>
+                      )}
                       <div className="answer-text">
                         {a.answer.split("\n").map((p, i) => (
                           <p key={i}>{p}</p>
@@ -515,9 +572,14 @@ export function App() {
                               className={citation?.id === c.id ? "active" : ""}
                             >
                               <span>{i + 1}</span>
-                              {plans.find(
+                              {a.pinned_versions?.find(
                                 (p) => p.rule_version_id === c.rule_version_id,
-                              )?.scope.major ?? "方案原文"}
+                              )?.scope?.major ??
+                                plans.find(
+                                  (p) =>
+                                    p.rule_version_id === c.rule_version_id,
+                                )?.scope.major ??
+                                "方案原文"}
                               {" · 第 " +
                                 (c.locator.match(/page:(\d+)/)?.[1] ?? "?") +
                                 " 页"}
@@ -528,7 +590,10 @@ export function App() {
                       {a.artifacts.comparison && (
                         <button
                           className="inline-action"
-                          onClick={() => setTab("compare")}
+                          onClick={() => {
+                            setFrozen(a.artifacts.comparison ?? null);
+                            setTab("compare");
+                          }}
                         >
                           展开完整课程比较
                         </button>
@@ -605,6 +670,15 @@ export function App() {
                     }
                   }}
                 />
+                {studyId && (
+                  <button
+                    className="text-button"
+                    type="button"
+                    onClick={() => setStudyId(null)}
+                  >
+                    已附本次核验 · 移除
+                  </button>
+                )}
                 <div className="composer-footer">
                   <span>
                     {currentPlans.length
@@ -651,6 +725,13 @@ export function App() {
                     (p) => p.rule_version_id === citation.rule_version_id,
                   )?.scope.major ?? "培养方案"}
                 </h3>
+                <p className="small">
+                  {citation.locator.replace(
+                    /page:(\d+)\/line:(\d+)/,
+                    "第 $1 页第 $2 行",
+                  )}{" "}
+                  · 版本 {citation.rule_version_id.slice(0, 8)}
+                </p>
                 <pre>{citation.text}</pre>
                 <p className="small muted">
                   证据与本次固定版本关联，资料更新后仍可追溯。
@@ -662,6 +743,8 @@ export function App() {
         {tab === "compare" && (
           <CompareView
             api={api}
+            frozen={frozen}
+            onCurrent={() => setFrozen(null)}
             plans={currentPlans}
             preview={effectivePreview}
             onChoose={() => setScopeOpen(true)}
@@ -676,13 +759,19 @@ export function App() {
               (currentPlans[0]?.rule_version_id ?? "none")
             }
             api={api}
-            plan={currentPlans[0]}
+            plan={currentPlans.length === 1 ? currentPlans[0] : undefined}
             preview={effectivePreview}
             user={user}
             onChoose={() => setScopeOpen(true)}
             onLogin={() => setLoginOpen(true)}
             notify={notify}
-            onSnapshot={(id) => {
+            onSnapshot={(id, version) => {
+              if (!plans.some((x) => x.rule_version_id === version)) {
+                setError("原核验版本当前不可选，请先确认可访问的方案。");
+                return;
+              }
+              newConversation();
+              setSelected([version]);
               setStudyId(id);
               setTab("chat");
               setQuestion(
@@ -728,7 +817,13 @@ export function App() {
                 <input
                   type="checkbox"
                   checked={preview}
-                  onChange={(e) => setPreview(e.target.checked)}
+                  onChange={(e) => {
+                    setFrozen(null);
+                    setPlans([]);
+                    setSelected([]);
+                    setStudyId(null);
+                    setPreview(e.target.checked);
+                  }}
                 />
                 预览待审核资料
               </label>
@@ -750,6 +845,8 @@ export function App() {
                         setError("最多同时选择 4 个方案。");
                         return;
                       }
+                      setFrozen(null);
+                      setError("");
                       setSelected((old) =>
                         e.target.checked
                           ? [...old, p.rule_version_id]

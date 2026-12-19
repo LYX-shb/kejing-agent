@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Api, Comparison, Plan, StudyResult, User } from "./types";
 
+function position(locator: string) {
+  return locator.replace(/page:(\d+)\/line:(\d+)/, "第 $1 页第 $2 行");
+}
 type Base = {
   api: Api;
   preview: boolean;
@@ -13,7 +16,13 @@ export function CompareView({
   preview,
   notify,
   onChoose,
-}: Base & { plans: Plan[] }) {
+  frozen,
+  onCurrent,
+}: Base & {
+  plans: Plan[];
+  frozen?: Comparison | null;
+  onCurrent: () => void;
+}) {
   const [result, setResult] = useState<Comparison | null>(null);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState("");
@@ -21,6 +30,15 @@ export function CompareView({
   const [page, setPage] = useState(0);
   const key = plans.map((p) => p.rule_version_id).join(",");
   useEffect(() => {
+    setResult(null);
+    setPage(0);
+    setFilter("");
+    setMode("all");
+    if (frozen) {
+      setResult(frozen);
+      setLoading(false);
+      return;
+    }
     if (plans.length < 2) {
       setResult(null);
       return;
@@ -47,7 +65,7 @@ export function CompareView({
     return () => {
       active = false;
     };
-  }, [api, key, preview, notify]);
+  }, [api, key, preview, notify, frozen]);
   const rows = useMemo(
     () =>
       result
@@ -81,7 +99,15 @@ export function CompareView({
           选择对比方案
         </button>
       </div>
-      {plans.length < 2 ? (
+      {frozen && (
+        <div className="notice">
+          正在查看该轮回答保存的比较。
+          <button className="text-button" onClick={onCurrent}>
+            切换到当前选择
+          </button>
+        </div>
+      )}
+      {!frozen && plans.length < 2 ? (
         <div className="empty-state large">
           <h2>选择至少两个培养方案</h2>
           <p>可以对比同届专业，也可以查看版本差异。不同届别需要注意可比性。</p>
@@ -99,20 +125,108 @@ export function CompareView({
             <div className="plan-summary-grid">
               {result.plans.map((p) => (
                 <div className="plan-summary" key={p.rule_version_id}>
-                  <span>{p.scope.admission_year} 级</span>
+                  <span>
+                    {p.scope.admission_year} 级 · {p.scope.source_version}{" "}
+                    {p.review_status === "pending" ? " · 待审" : ""}
+                  </span>
                   <h2>{p.scope.major}</h2>
                   <p>
                     <strong>{p.minimum_credits}</strong> 最低毕业学分
                   </p>
                   <small>{p.course_rows} 条课程记录，包含备选课程</small>
+                  <div className="credit-breakdown">
+                    {p.requirements
+                      ?.filter((r) => r.path.length === 1)
+                      .map((r) => (
+                        <div key={r.locator}>
+                          <span>{r.path[0]}</span>
+                          <strong>{r.required_credits ?? "未注明"}</strong>
+                        </div>
+                      ))}
+                  </div>
+                  <h3>专业核心课</h3>
+                  <div className="core-list">
+                    {p.core_courses?.length
+                      ? p.core_courses.map((c) => (
+                          <button
+                            key={c.code}
+                            className={c.only_core_here ? "distinct" : ""}
+                            onClick={() => {
+                              setFilter(c.code);
+                              setMode("all");
+                              setPage(0);
+                              document
+                                .getElementById("course-table")
+                                ?.scrollIntoView({ block: "start" });
+                            }}
+                            title={
+                              c.code +
+                              " · " +
+                              c.credits +
+                              " 学分 · " +
+                              position(c.locator)
+                            }
+                          >
+                            {c.name}
+                          </button>
+                        ))
+                      : "未列出核心课明细"}
+                  </div>
+                  <small>
+                    {p.scope.school} · {p.scope.college}
+                    <br />
+                    {p.scope.source}
+                  </small>
                 </div>
               ))}
             </div>
+            <p className="comparison-key">
+              按课程号对照，深绿色标记仅在一份所选方案中列为核心的课。点击课名可定位到课程表，其他专业可能把它列为选修。
+            </p>
+            <details className="info-disclosure">
+              <summary>逐项比较培养要求与原文依据</summary>
+              <div className="requirements-grid">
+                {result.plans.map((p) => (
+                  <section key={p.rule_version_id}>
+                    <h3>
+                      {p.scope.major} · {p.scope.admission_year} 级
+                    </h3>
+                    {p.blocking_issues?.map((x) => (
+                      <p key={x} className="notice">
+                        {x}
+                      </p>
+                    ))}
+                    {p.requirements?.map((r) => (
+                      <details className="requirement-line" key={r.locator}>
+                        <summary>
+                          {r.path.join(" / ")} ·{" "}
+                          {r.required_credits === null
+                            ? "学分未注明"
+                            : r.required_credits + " 学分"}
+                          {r.pending.length ? " · 待核实" : ""}
+                        </summary>
+                        <p>
+                          {position(r.locator)} · {r.evidence}
+                        </p>
+                        {r.notes.map((n, i) => (
+                          <p key={i}>{n}</p>
+                        ))}
+                        {r.pending.map((n, i) => (
+                          <p className="muted" key={i}>
+                            {n}
+                          </p>
+                        ))}
+                      </details>
+                    )) ?? <p>此历史记录未保存要求明细。</p>}
+                  </section>
+                ))}
+              </div>
+            </details>
             <div className="notice">
               共有 {result.common_codes.length}{" "}
               个共同课程号。同名或同号不自动等于学分互认，教材与考试安排需另有依据。
             </div>
-            <div className="table-toolbar">
+            <div id="course-table" className="table-toolbar">
               <div className="segmented" aria-label="课程范围">
                 {(
                   [
@@ -154,7 +268,12 @@ export function CompareView({
                   <tr>
                     <th>课程号 / 名称</th>
                     {result.plans.map((p) => (
-                      <th key={p.rule_version_id}>{p.scope.major}</th>
+                      <th key={p.rule_version_id}>
+                        {p.scope.major}
+                        <small>
+                          {p.scope.admission_year} 级 · {p.scope.source_version}
+                        </small>
+                      </th>
                     ))}
                   </tr>
                 </thead>
@@ -188,6 +307,12 @@ export function CompareView({
                                 matches.map((c) => (
                                   <div key={c.course_id}>
                                     <strong>{c.credits} 学分</strong>
+                                    {c.academic_year && (
+                                      <small>
+                                        建议 {c.academic_year} 学年第{" "}
+                                        {c.semester} 学期
+                                      </small>
+                                    )}
                                     <span className="course-nature">
                                       {c.nature}
                                     </span>
@@ -252,7 +377,11 @@ export function CompareView({
                                 c.code +
                                 "（" +
                                 c.credits +
-                                " 学分）",
+                                " 学分 · " +
+                                c.nature +
+                                " · " +
+                                position(c.locator) +
+                                "）",
                             )
                             .join(" / ")}
                         </span>
@@ -307,7 +436,7 @@ export function StudyView({
   plan?: Plan;
   user: User | null;
   onLogin: () => void;
-  onSnapshot: (id: string) => void;
+  onSnapshot: (id: string, version: string) => void;
 }) {
   const [input, setInput] = useState("");
   const [complete, setComplete] = useState(false);
@@ -365,6 +494,7 @@ export function StudyView({
             ...(cells[2] ? { claimed_credits: cells[2] } : {}),
           };
         });
+      if (!records.length) throw new Error("请至少填写一条课程记录。");
       if (records.length > 1000) throw new Error("一次最多核对 1000 行记录。");
       setBusy(true);
       const body = JSON.stringify({
@@ -418,6 +548,9 @@ export function StudyView({
           <div className="study-grid">
             <section className="input-section">
               <h2>添加修读记录</h2>
+              {!plan && (
+                <p className="notice">核验时请只选择一份适用的培养方案。</p>
+              )}
               <p className="small muted">
                 每行使用“课程号,状态,学分”。学分可省略。状态支持通过、未通过、在修、未知。
               </p>
@@ -482,7 +615,9 @@ export function StudyView({
                   <strong>
                     {new Date(s.created_at).toLocaleString("zh-CN")}
                   </strong>
-                  <span>{s.input_rows} 行记录</span>
+                  <span>
+                    {s.input_rows} 行记录 · {s.rule_version_id.slice(0, 8)}
+                  </span>
                 </button>
               ))}
               {!history.length && (
@@ -498,13 +633,18 @@ export function StudyView({
                 <div>
                   <h2>本次核对结果</h2>
                   <p>
+                    {result.result.scope &&
+                      result.result.scope.admission_year +
+                        " 级 " +
+                        result.result.scope.major +
+                        " · "}
                     方案版本 {result.rule_version_id.slice(0, 8)} ·
                     记录与规则固定为本次快照。
                   </p>
                 </div>
                 <button
                   className="secondary"
-                  onClick={() => onSnapshot(result.id)}
+                  onClick={() => onSnapshot(result.id, result.rule_version_id)}
                 >
                   带着结果继续提问
                 </button>
@@ -593,7 +733,36 @@ export function StudyView({
                             {states[r.state] ?? r.state}
                           </span>
                         </td>
-                        <td>{r.reasons.join("；") || "—"}</td>
+                        <td>
+                          {r.gap_credits && r.gap_credits !== "0" && (
+                            <strong>还差 {r.gap_credits} 学分</strong>
+                          )}
+                          {r.reasons.join("；")}
+                          {!!r.outstanding_courses?.length && (
+                            <details>
+                              <summary>
+                                需核对的课程（{r.outstanding_courses.length}）
+                              </summary>
+                              {r.outstanding_courses.map((c) => (
+                                <p key={c.code}>
+                                  {c.code} {c.name} · {c.credits} 学分 ·{" "}
+                                  {c.status === "not_covered"
+                                    ? "未覆盖"
+                                    : "记录待核实"}
+                                  <small>
+                                    {position(c.locator)} · 建议{" "}
+                                    {c.academic_year} 学年第 {c.semester} 学期
+                                  </small>
+                                </p>
+                              ))}
+                            </details>
+                          )}
+                          {!r.reasons.length &&
+                            !r.outstanding_courses?.length &&
+                            !r.gap_credits &&
+                            r.state === "unknown" &&
+                            "信息不足，暂不能计算差额"}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

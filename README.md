@@ -2,7 +2,7 @@
 
 帮助学生读懂同学院专业差异、查询适用培养要求，并根据个人课程记录核对修读进度。同一个界面，个人记录按账号隔离，管理入口按权限提供。
 
-[项目导航](docs/README.md) · [使用与演示](docs/guides/running-kejing.md) · [总体架构](docs/diagrams/overall-design.md) · [本轮交付](docs/learning/07-delivery.md) · [GitHub](https://github.com/LYX-shb/kejing-agent)
+[项目导航](docs/README.md) · [使用与演示](docs/guides/running-kejing.md) · [总体架构](docs/diagrams/overall-design.md) · [本轮交付](docs/learning/05-plan-facts.md) · [GitHub](https://github.com/LYX-shb/kejing-agent)
 
 ![Delivery checks](https://github.com/LYX-shb/kejing-agent/actions/workflows/backend.yml/badge.svg)
 
@@ -10,7 +10,11 @@
 
 ## 当前可用
 
-0.4.0，无密钥本机交付：带出处的原文查询、完整课程比较、个人修读快照、成对对话、资料审核发布与回退。FastAPI、PostgreSQL、SQLAlchemy/Alembic 后端，React/TypeScript 前端。
+**v0.5.0** 支持按原文逐行查课、比较完整培养要求、核对个人缺项和回看历史结果。后端采用 FastAPI、PostgreSQL、SQLAlchemy 和 Alembic，前端采用 React 和 TypeScript。
+
+例如，同为《操作系统》，2024 级计算机科学与技术要求必修 3 学分，信息与计算科学列为选修 2 学分。课径展示各自的课程号、建议学期和原文位置，保留无法确定的互认条件。下图展示公开演示数据。
+
+![对照学分分布、核心课程与共同课程号，合成数据](docs/images/comparison-desktop.png)
 
 LangGraph 受限工具编排及模型适配已实现并用替身验证。当前按用户要求先完成无需密钥的部分，页面使用原文证据模式；真实模型调用、语义 embedding 和模型质量尚未验收。公网环境未决定，已准备部署文件。
 
@@ -34,7 +38,7 @@ powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 run
 
 ## 验证与学习
 
-79 项应用/算法/模型替身测试、77 项真实 PostgreSQL 测试与 6 条浏览器流程通过。另有真实资料精确查找探测、有限本机负载测量和独立库备份恢复，详见[证据与限制](docs/learning/07-delivery.md)，不能包装为生产性能或模型准确率。
+本机通过 84 项应用与替身测试、79 项 PostgreSQL 集成测试、8 条公开样例浏览器流程和 1 条私有资料预览流程。8 份待审方案共 768 条课程记录、196 条培养要求，28 个两两组合通过完整性检查。查看[本轮证据与限制](docs/learning/05-plan-facts.md)与[此前的备份恢复记录](docs/learning/07-delivery.md)。
 
 | 目的 | 入口 |
 | --- | --- |

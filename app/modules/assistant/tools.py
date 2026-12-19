@@ -111,7 +111,10 @@ class ToolContext:
                     self.evidence[hit["id"]] = hit
             return dict(
                 status="ok",
-                plans=full["plans"],
+                plans=[
+                    {**p, "requirements": [r for r in p["requirements"] if len(r["path"]) == 1]}
+                    for p in full["plans"]
+                ],
                 common_code_count=len(full["common_codes"]),
                 common_codes=full["common_codes"][:50],
                 same_code_differences=dict(list(full["same_code_differences"].items())[:12]),

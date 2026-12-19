@@ -60,7 +60,7 @@ async def prepare(
             raise HTTPException(401)
         record = await studies.owned(session, principal.user_id, data.study_snapshot_id)
         study = copy.deepcopy(record.result)
-        if keys and record.rule_version_id not in keys:
+        if keys and keys != [record.rule_version_id]:
             raise HTTPException(409)
         if not keys:
             keys = [record.rule_version_id]
@@ -123,6 +123,15 @@ async def answer(
             )
         )
         for run in reversed(previous):
+            previous_versions = {
+                item["rule_version_id"] for item in run.response.get("pinned_versions", [])
+            }
+            if (
+                previous_versions != set(context.plans)
+                or run.request.get("study_snapshot_id") != request.get("study_snapshot_id")
+                or run.request.get("preview") != data.preview
+            ):
+                continue
             history.extend(
                 [
                     {"role": "user", "content": run.request["question"]},
@@ -174,11 +183,13 @@ async def answer(
             tool_trace=context.traces,
             artifacts=context.artifacts,
             preview=data.preview,
+            study_snapshot_id=request.get("study_snapshot_id"),
             pinned_versions=[
                 dict(
                     rule_version_id=k,
                     source_release_id=str(p.content.release_id),
                     content_sha256=p.version.content_sha256,
+                    scope=p.content.scope.model_dump(),
                 )
                 for k, p in context.plans.items()
             ],

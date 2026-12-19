@@ -1,11 +1,12 @@
 # 课径项目导航：要找什么，从这里进
 
-更新日期：2026年12月14日。0.4.0 无密钥部分已交付，统一界面、业务工具、受限编排与部署文件可查；真实 8 个版本仍待审，模型效果与完整毕业规则待验证。这里是目录与规范的统一入口；根目录README介绍项目与启动方法，各专题内容只在对应文档中维护。
+更新于 2026-12-19。v0.5.0 增加课程原文核对、培养要求对照、个人缺项和历史版本回看。真实 8 个版本仍待审，模型效果与完整毕业规则待验证。
 
 ## 常用位置
 
 | 我想找什么 | 打开哪里 |
 | --- | --- |
+| 核对课程、比较培养要求与个人缺项 | [验收目标](modules/05-plan-facts.md)、[代码导读与面试](learning/05-plan-facts.md)、[结果](learning/05-plan-facts-verification.json)、[只读检查](../scripts/check_plan_answers.py)、[流程图](diagrams/module-05-facts.svg) |
 | 直接打开界面、演示与部署 | [运行步骤](guides/running-kejing.md)、[部署恢复](guides/deployment.md)、[交付报告](learning/07-delivery.md)、[证据](learning/07-delivery-verification.json) |
 | 查询、比较、个人核验与 Agent 核心代码 | [模块4](learning/04-evidence-query.md)、[模块5](learning/05-business-tools.md)、[模块6](learning/06-controlled-agent.md)、[本轮图](diagrams/module-04-07-guide.md) |
 | 真实模型后续怎样验收、简历怎样写 | [验收题](evaluation/model-acceptance.json)、[展示边界](guides/resume-evidence.md) |

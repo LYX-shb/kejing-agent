@@ -1,0 +1,45 @@
+{
+  "version": "0.5.0",
+  "date": "2026-12-19",
+  "platform": "Windows 10, Edge, PostgreSQL 17",
+  "tests": {
+    "api_and_doubles": 84,
+    "postgres_integration": 79,
+    "browser_public_fixtures": 8,
+    "browser_private_admin_preview": 1,
+    "failed": 0
+  },
+  "private_read_only": {
+    "plans": 8,
+    "course_rows": 768,
+    "requirements": 196,
+    "pairs": 28,
+    "single_plan_checks": 40,
+    "comparison_cases": 2,
+    "unknown_and_clarification_cases": 5,
+    "status": "pending",
+    "model_calls": 0
+  },
+  "private_browser": {
+    "records": "synthetic",
+    "expected_unique_credits": 3,
+    "actual_unique_credits": 3,
+    "approval_actions": 0
+  },
+  "smoke": {
+    "run_at_utc": "2026-12-19T13:44:24.890590+00:00",
+    "checks_passed": 12,
+    "scope": "local ready + public catalog",
+    "requests": 30,
+    "concurrency": 4,
+    "http_200": 30,
+    "p50_ms": 59.1,
+    "p95_ms": 97.62
+  },
+  "not_verified": [
+    "live LLM",
+    "semantic retrieval",
+    "public deployment",
+    "official course equivalence and graduation"
+  ]
+}
